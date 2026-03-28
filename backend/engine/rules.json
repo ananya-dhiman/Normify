@@ -1,0 +1,166 @@
+{
+    "version": "1.0",
+    "categories": [
+        {
+            "id": "data_privacy",
+            "label": "Data Privacy & Protection",
+            "keywords": [
+                "personal data",
+                "GDPR",
+                "DPDP",
+                "data protection",
+                "privacy policy",
+                "data breach",
+                "consent",
+                "data fiduciary",
+                "data principal",
+                "data localisation"
+            ]
+        },
+        {
+            "id": "financial_reporting",
+            "label": "Financial Reporting & Disclosure",
+            "keywords": [
+                "annual report",
+                "balance sheet",
+                "audit",
+                "IFRS",
+                "Ind AS",
+                "quarterly results",
+                "financial statement",
+                "disclosure",
+                "SEBI LODR",
+                "material information"
+            ]
+        },
+        {
+            "id": "environmental",
+            "label": "Environmental Compliance",
+            "keywords": [
+                "ESG",
+                "carbon emission",
+                "pollution",
+                "environmental clearance",
+                "CPCB",
+                "green norms",
+                "sustainability",
+                "climate disclosure",
+                "EIA",
+                "wastewater"
+            ]
+        },
+        {
+            "id": "labour_law",
+            "label": "Labour & Employment Law",
+            "keywords": [
+                "PF",
+                "ESIC",
+                "gratuity",
+                "minimum wages",
+                "labour code",
+                "employee",
+                "contractor",
+                "layoff",
+                "retrenchment",
+                "sexual harassment",
+                "POSH"
+            ]
+        },
+        {
+            "id": "corporate_governance",
+            "label": "Corporate Governance",
+            "keywords": [
+                "board of directors",
+                "independent director",
+                "AGM",
+                "shareholder",
+                "voting rights",
+                "related party",
+                "conflict of interest",
+                "MCA",
+                "Companies Act"
+            ]
+        },
+        {
+            "id": "tax_compliance",
+            "label": "Tax & GST Compliance",
+            "keywords": [
+                "GST",
+                "income tax",
+                "TDS",
+                "advance tax",
+                "GSTR",
+                "tax audit",
+                "transfer pricing",
+                "faceless assessment",
+                "CBDT",
+                "tax notice"
+            ]
+        },
+        {
+            "id": "cybersecurity",
+            "label": "Cybersecurity & IT Compliance",
+            "keywords": [
+                "CERT-In",
+                "cyber incident",
+                "data breach",
+                "IT Act",
+                "vulnerability",
+                "penetration test",
+                "SIEM",
+                "ransomware",
+                "information security",
+                "ISMS"
+            ]
+        },
+        {
+            "id": "anti_corruption",
+            "label": "Anti-Corruption & AML",
+            "keywords": [
+                "PMLA",
+                "KYC",
+                "money laundering",
+                "bribery",
+                "FCPA",
+                "PEP",
+                "suspicious transaction",
+                "AML",
+                "CFT",
+                "beneficial owner"
+            ]
+        }
+    ],
+    "urgency_signals": {
+        "critical": [
+            "immediate effect",
+            "effective immediately",
+            "mandatory within 30 days",
+            "criminal liability",
+            "prosecution",
+            "arrested"
+        ],
+        "high": [
+            "penalty",
+            "fine",
+            "deadline",
+            "compliance by",
+            "non-compliance",
+            "notice period",
+            "mandatory filing"
+        ],
+        "medium": [
+            "advisory",
+            "recommended",
+            "guideline",
+            "should comply",
+            "transition period"
+        ],
+        "low": [
+            "discussion paper",
+            "consultation",
+            "proposed amendment",
+            "public comment",
+            "future notification"
+        ]
+    }
+}

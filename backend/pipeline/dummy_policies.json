@@ -1,0 +1,56 @@
+[
+    {
+        "id": 1,
+        "title": "DPDP Act 2023 - Data Fiduciary Obligations",
+        "portal": "MeitY",
+        "raw_text": "Under the Digital Personal Data Protection Act 2023, every data fiduciary must obtain explicit consent from the data principal before processing personal data. Non-compliance shall attract a penalty of up to INR 250 crore. Organisations must appoint a Data Protection Officer and implement data localisation requirements for sensitive data. Effective immediately upon notification by the Central Government."
+    },
+    {
+        "id": 2,
+        "title": "SEBI LODR Amendment - Quarterly Disclosure Norms",
+        "portal": "SEBI",
+        "raw_text": "SEBI has amended the Listing Obligations and Disclosure Requirements (LODR) regulations to mandate quarterly financial statement disclosure within 45 days of quarter end. Material information affecting share price must be disclosed immediately. Audit committee oversight of related party transactions is now mandatory. Penalty for late filing: INR 1,000 per day of delay."
+    },
+    {
+        "id": 3,
+        "title": "CERT-In Cyber Incident Reporting Directive",
+        "portal": "CERT-In",
+        "raw_text": "CERT-In mandates that all entities report cyber incidents including ransomware attacks, data breaches, and vulnerability exploitation within 6 hours of detection. Organisations must maintain logs for 180 days within Indian jurisdiction. Failure to report constitutes a criminal liability under Section 70B of the IT Act. Mandatory within 30 days for implementation of SIEM infrastructure."
+    },
+    {
+        "id": 4,
+        "title": "GST GSTR-3B Filing Revision Advisory",
+        "portal": "CBIC",
+        "raw_text": "The Central Board of Indirect Taxes and Customs (CBIC) has issued an advisory on revised GSTR-3B filing procedures. Taxpayers must reconcile ITC with GSTR-2B before filing. TDS provisions under GST for government entities have been updated. This is a recommended guideline, and a transition period of three months is provided before mandatory enforcement."
+    },
+    {
+        "id": 5,
+        "title": "CPCB Environmental Clearance for Industrial Units",
+        "portal": "CPCB",
+        "raw_text": "The Central Pollution Control Board has notified revised environmental clearance norms for industrial units. Carbon emission limits have been reduced by 15%. Mandatory wastewater treatment and zero liquid discharge norms apply to textile and chemical industries. ESG disclosure requirements are now mandatory for listed companies. Sustainability audit must be submitted annually."
+    },
+    {
+        "id": 6,
+        "title": "Labour Code on Social Security - PF Applicability",
+        "portal": "MoLE",
+        "raw_text": "The Code on Social Security 2020 extends Provident Fund (PF) and ESIC coverage to gig workers and platform employees. The minimum wages for contract workers have been revised upward under the Labour Code. Employers must register all new employees within 30 days of joining. Sexual harassment policies (POSH) must be displayed prominently. Non-compliance may result in prosecution."
+    },
+    {
+        "id": 7,
+        "title": "PMLA Amendment - Beneficial Owner Disclosure",
+        "portal": "FIU-IND",
+        "raw_text": "The Prevention of Money Laundering Act (PMLA) amendment requires reporting entities to identify beneficial owners with 25% or more ownership. Enhanced KYC is mandatory for Politically Exposed Persons (PEP). Suspicious transaction reports must be filed within 7 days. AML and CFT compliance programmes must be reviewed annually. Failure to file is subject to fine of up to INR 1 lakh per day."
+    },
+    {
+        "id": 8,
+        "title": "MCA Companies Act - Independent Director Requirements",
+        "portal": "MCA",
+        "raw_text": "The Ministry of Corporate Affairs has issued a discussion paper on proposed amendments to independent director qualification norms under the Companies Act. The consultation paper invites public comment by April 30, 2024. AGM procedures and shareholder voting rights for related party transactions are proposed to be strengthened. Board of directors composition changes are proposed for future notification."
+    },
+    {
+        "id": 9,
+        "title": "DPDP Act 2023 - Data Fiduciary Obligations (Duplicate Test)",
+        "portal": "MeitY",
+        "raw_text": "Under the Digital Personal Data Protection Act 2023, every data fiduciary must obtain explicit consent from the data principal before processing personal data. Non-compliance shall attract a penalty of up to INR 250 crore. Organisations must appoint a Data Protection Officer and implement data localisation requirements for sensitive data. Effective immediately upon notification by the Central Government."
+    }
+]
