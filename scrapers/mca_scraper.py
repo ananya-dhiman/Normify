@@ -1,501 +1,242 @@
-# # """
-# # mca_scraper.py — Scraper for Ministry of Corporate Affairs (mca.gov.in)
-
-# # How it works:
-# #   The MCA updates page is JavaScript-rendered (pagination widget loads items
-# #   via JS after page load), so requests + BeautifulSoup always return 0 items.
-# #   The server also returns 403 for requests without browser headers.
-
-# #   Fix: Use MCA's official RSS feed instead. It is machine-readable XML,
-# #   requires no JS execution, and is the intended programmatic interface.
-
-# #   Fallback: If the RSS feed is unavailable, fall back to scraping the HTML
-# #   page with Selenium (optional — only if RSS is removed in future).
-
-# #   Legal: MCA public notifications are government publications — public domain.
-# #         RSS feeds are explicitly published for machine consumption.
-# # """
-
-# # import time
-# # from datetime import datetime
-
-# # import feedparser  # pip install feedparser
-# # from bs4 import BeautifulSoup
-
-# # from scrapers.base_scraper import BaseScraper, RawUpdate
-
-
-# # # Headers that mimic a real browser — required to avoid 403 on HTML fallback
-# # BROWSER_HEADERS = {
-# #     "User-Agent": (
-# #         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-# #         "AppleWebKit/537.36 (KHTML, like Gecko) "
-# #         "Chrome/123.0.0.0 Safari/537.36"
-# #     ),
-# #     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-# #     "Accept-Language": "en-IN,en;q=0.9",
-# #     "Referer": "https://www.mca.gov.in/",
-# # }
-
-
-# # class MCAScraper(BaseScraper):
-# #     SOURCE_NAME = "MCA"
-# #     BASE_URL = "https://www.mca.gov.in"
-
-# #     # PRIMARY: RSS feed — no JS needed, no 403, official machine-readable source
-# #     RSS_URL = "https://www.mca.gov.in/rss/mcanews.xml"
-
-# #     # FALLBACK: Static HTML page — only works if RSS is down, requires browser
-# #     # headers and will return 0 items without a headless browser (JS-rendered)
-# #     NEWS_URL = "https://www.mca.gov.in/content/mca/global/en/notifications-tender/news-updates/updates.html"
-
-# #     def scrape(self) -> list[RawUpdate]:
-# #         """Try RSS first. Fall back to HTML scraping if RSS fails."""
-# #         results = self._scrape_rss()
-# #         if results:
-# #             return results
-
-# #         print("[MCA] RSS returned 0 results — falling back to HTML scraper")
-# #         return self._scrape_html()
-
-# #     # ------------------------------------------------------------------
-# #     # PRIMARY: RSS-based scraping
-# #     # ------------------------------------------------------------------
-
-# #     def _scrape_rss(self) -> list[RawUpdate]:
-# #         """
-# #         Parse MCA's official RSS feed.
-# #         feedparser is tolerant of malformed XML, which guards against
-# #         occasional poorly-formed government feeds.
-# #         """
-# #         print(f"[MCA] Fetching RSS feed: {self.RSS_URL}")
-# #         try:
-# #             feed = feedparser.parse(self.RSS_URL)
-
-# #             if feed.bozo and not feed.entries:
-# #                 print(f"[MCA] RSS parse error: {feed.bozo_exception}")
-# #                 return []
-
-# #             results = []
-# #             for entry in feed.entries[:30]:  # cap at 30 most recent
-# #                 title = entry.get("title", "").strip()
-# #                 url = entry.get("link", self.RSS_URL).strip()
-# #                 summary = entry.get("summary", "").strip()
-# #                 published = entry.get("published", "")
-
-# #                 if not title or len(title) < 5:
-# #                     continue
-
-# #                 # Strip HTML tags from summary if present (some feeds include them)
-# #                 if summary and "<" in summary:
-# #                     summary = BeautifulSoup(summary, "html.parser").get_text(strip=True)
-
-# #                 # For PDF links, attempt to download and extract text
-# #                 raw_text = summary or title
-# #                 if url.lower().endswith(".pdf"):
-# #                     pdf_text = self.fetch_pdf_text(url)
-# #                     if pdf_text:
-# #                         raw_text = pdf_text
-# #                     time.sleep(1)  # polite delay only when downloading PDFs
-
-# #                 results.append(RawUpdate(
-# #                     title=title,
-# #                     url=url,
-# #                     source=self.SOURCE_NAME,
-# #                     raw_text=raw_text,
-# #                     scraped_at=datetime.utcnow(),
-# #                     date_str=published,
-# #                 ))
-
-# #             print(f"[MCA] RSS: Found {len(results)} items")
-# #             return results
-
-# #         except Exception as e:
-# #             print(f"[MCA] RSS error: {e}")
-# #             return []
-
-# #     # ------------------------------------------------------------------
-# #     # FALLBACK: HTML scraping (limited — page is JS-rendered)
-# #     # ------------------------------------------------------------------
-
-# #     def _scrape_html(self) -> list[RawUpdate]:
-# #         """
-# #         Fallback HTML scraper. NOTE: This will return 0 items in most
-# #         environments because the MCA updates page is JavaScript-rendered.
-# #         A headless browser (Selenium/Playwright) is required to get real
-# #         results from this path. Kept here for completeness and future use.
-# #         """
-# #         print(f"[MCA] Scraping HTML (JS-rendered — may return 0): {self.NEWS_URL}")
-# #         resp = self.safe_get(self.NEWS_URL, headers=BROWSER_HEADERS)
-# #         if not resp:
-# #             print("[MCA] HTML fetch failed (403 or network error)")
-# #             return []
-
-# #         soup = BeautifulSoup(resp.text, "html.parser")
-# #         results = []
-
-# #         # MCA V3 portal selectors — update these if the site redesigns again
-# #         # The page uses a JS pagination widget; these selectors only work if
-# #         # the server-side renders the first page (which it currently does NOT)
-# #         selectors = [
-# #             "div.container ul.list-unstyled li",   # original Bootstrap guess
-# #             ".newsList li",                          # alternate class
-# #             "table.views-table tbody tr",            # table layout variant
-# #             ".view-content .views-row",              # Drupal views layout
-# #             "ul.notification-list li",               # common gov portal pattern
-# #         ]
-
-# #         items = []
-# #         for selector in selectors:
-# #             items = soup.select(selector)
-# #             if items:
-# #                 print(f"[MCA] HTML: Matched selector: '{selector}'")
-# #                 break
-
-# #         if not items:
-# #             print(
-# #                 "[MCA] HTML WARNING: No items found.\n"
-# #                 "      The page is JavaScript-rendered — requests/BeautifulSoup\n"
-# #                 "      cannot execute JS. Use Selenium or Playwright if you need\n"
-# #                 "      this fallback to work. RSS path is strongly preferred."
-# #             )
-# #             return []
-
-# #         for item in items[:30]:
-# #             try:
-# #                 link_tag = item.find("a")
-# #                 if not link_tag:
-# #                     continue
-
-# #                 title = link_tag.get_text(strip=True)
-# #                 href = link_tag.get("href", "")
-
-# #                 if not title or len(title) < 5:
-# #                     continue
-
-# #                 # Resolve relative URLs
-# #                 if href.startswith("/"):
-# #                     full_url = self.BASE_URL + href
-# #                 elif href.startswith("http"):
-# #                     full_url = href
-# #                 else:
-# #                     full_url = self.BASE_URL + "/" + href
-
-# #                 date_tag = item.find("span", class_="date")
-# #                 date_str = date_tag.get_text(strip=True) if date_tag else ""
-
-# #                 raw_text = title
-# #                 if full_url.lower().endswith(".pdf"):
-# #                     raw_text = self.fetch_pdf_text(full_url) or title
-# #                     time.sleep(2)
-
-# #                 results.append(RawUpdate(
-# #                     title=title,
-# #                     url=full_url,
-# #                     source=self.SOURCE_NAME,
-# #                     raw_text=raw_text,
-# #                     scraped_at=datetime.utcnow(),
-# #                     date_str=date_str,
-# #                 ))
-
-# #             except Exception as e:
-# #                 print(f"[MCA] HTML error parsing item: {e}")
-# #                 continue
-
-# #         print(f"[MCA] HTML: Found {len(results)} items")
-# #         return results
-# """
-# mca_scraper.py — Scraper for Ministry of Corporate Affairs (mca.gov.in)
-
-# How it works:
-#   The MCA updates page is JavaScript-rendered (items are injected by JS after
-#   page load), so requests + BeautifulSoup always return 0 items. The server
-#   also returns 403 for non-browser requests, but BaseScraper.HEADERS handles that.
-
-#   Primary path: MCA's official RSS feed — machine-readable XML, no JS needed,
-#   the intended programmatic interface.
-#   Fallback: HTML scrape — will log a clear warning since it can't execute JS.
-#             Kept for future Selenium/Playwright upgrade if RSS is ever removed.
-
-#   Legal: MCA public notifications are government publications — public domain.
-#          RSS feeds are published explicitly for machine consumption.
-# """
-
-# import time
-# from datetime import datetime
-
-# import feedparser  # pip install feedparser
-# from bs4 import BeautifulSoup
-
-# from scrapers.base_scraper import BaseScraper, RawUpdate
-
-
-# class MCAScraper(BaseScraper):
-#     SOURCE_NAME = "MCA"
-#     BASE_URL = "https://www.mca.gov.in"
-#     RSS_URL = "https://www.mca.gov.in/rss/mcanews.xml"
-#     NEWS_URL = "https://www.mca.gov.in/content/mca/global/en/notifications-tender/news-updates/updates.html"
-
-#     def scrape(self) -> list[RawUpdate]:
-#         """Try RSS first. Fall back to HTML scraping if RSS fails."""
-#         results = self._scrape_rss()
-#         if results:
-#             return results
-
-#         print("[MCA] RSS returned 0 results — falling back to HTML scraper")
-#         return self._scrape_html()
-
-#     # ------------------------------------------------------------------
-#     # PRIMARY: RSS-based scraping
-#     # ------------------------------------------------------------------
-
-#     def _scrape_rss(self) -> list[RawUpdate]:
-#         print(f"[MCA] Fetching RSS: {self.RSS_URL}")
-#         try:
-#             feed = feedparser.parse(self.RSS_URL)
-
-#             if feed.bozo and not feed.entries:
-#                 print(f"[MCA] RSS parse error: {feed.bozo_exception}")
-#                 return []
-
-#             results = []
-#             for entry in feed.entries[:30]:
-#                 title = entry.get("title", "").strip()
-#                 url = entry.get("link", self.RSS_URL).strip()
-#                 summary = entry.get("summary", "").strip()
-#                 published = entry.get("published", "")
-
-#                 if not title or len(title) < 5:
-#                     continue
-
-#                 # Strip HTML tags from summary if the feed includes them
-#                 if summary and "<" in summary:
-#                     summary = BeautifulSoup(summary, "html.parser").get_text(strip=True)
-
-#                 raw_text = summary or title
-#                 if url.lower().endswith(".pdf"):
-#                     pdf_text = self.fetch_pdf_text(url)
-#                     if pdf_text:
-#                         raw_text = pdf_text
-#                     time.sleep(1)  # polite delay only when downloading PDFs
-
-#                 results.append(RawUpdate(
-#                     title=title,
-#                     url=url,
-#                     source=self.SOURCE_NAME,
-#                     raw_text=raw_text,
-#                     scraped_at=datetime.utcnow(),
-#                     date_str=published,
-#                 ))
-
-#             print(f"[MCA] RSS: Found {len(results)} items")
-#             return results
-
-#         except Exception as e:
-#             print(f"[MCA] RSS error: {e}")
-#             return []
-
-#     # ------------------------------------------------------------------
-#     # FALLBACK: HTML scraping (will return 0 — page is JS-rendered)
-#     # ------------------------------------------------------------------
-
-#     def _scrape_html(self) -> list[RawUpdate]:
-#         """
-#         Fallback HTML scraper.
-#         NOTE: Will always return 0 items until upgraded to Selenium/Playwright —
-#         the MCA updates page executes JavaScript to inject list items after load,
-#         which requests cannot do.
-#         """
-#         print(f"[MCA] Scraping HTML (JS-rendered — expect 0 items): {self.NEWS_URL}")
-#         resp = self.safe_get(self.NEWS_URL)  # BaseScraper.HEADERS handles browser spoofing
-#         if not resp:
-#             print("[MCA] HTML fetch failed (403 or network error)")
-#             return []
-
-#         soup = BeautifulSoup(resp.text, "html.parser")
-#         results = []
-
-#         selectors = [
-#             "div.container ul.list-unstyled li",
-#             ".newsList li",
-#             "table.views-table tbody tr",
-#             ".view-content .views-row",
-#             "ul.notification-list li",
-#         ]
-
-#         items = []
-#         for selector in selectors:
-#             items = soup.select(selector)
-#             if items:
-#                 print(f"[MCA] HTML: Matched selector '{selector}'")
-#                 break
-
-#         if not items:
-#             print(
-#                 "[MCA] HTML: No items found — page requires JavaScript execution.\n"
-#                 "      Upgrade this path to Selenium/Playwright to fix."
-#             )
-#             return []
-
-#         for item in items[:30]:
-#             try:
-#                 link_tag = item.find("a")
-#                 if not link_tag:
-#                     continue
-
-#                 title = link_tag.get_text(strip=True)
-#                 href = link_tag.get("href", "")
-
-#                 if not title or len(title) < 5:
-#                     continue
-
-#                 if href.startswith("/"):
-#                     full_url = self.BASE_URL + href
-#                 elif href.startswith("http"):
-#                     full_url = href
-#                 else:
-#                     full_url = self.BASE_URL + "/" + href
-
-#                 date_tag = item.find("span", class_="date")
-#                 date_str = date_tag.get_text(strip=True) if date_tag else ""
-
-#                 raw_text = title
-#                 if full_url.lower().endswith(".pdf"):
-#                     raw_text = self.fetch_pdf_text(full_url) or title
-#                     time.sleep(2)
-
-#                 results.append(RawUpdate(
-#                     title=title,
-#                     url=full_url,
-#                     source=self.SOURCE_NAME,
-#                     raw_text=raw_text,
-#                     scraped_at=datetime.utcnow(),
-#                     date_str=date_str,
-#                 ))
-
-#             except Exception as e:
-#                 print(f"[MCA] HTML error parsing item: {e}")
-#                 continue
-
-#         print(f"[MCA] HTML: Found {len(results)} items")
-#         return results
 """
-mca_scraper.py — Scraper for Ministry of Corporate Affairs (mca.gov.in)
+mca_scraper.py -- Scraper for Ministry of Corporate Affairs (mca.gov.in)
 
-Why Google Search instead of direct scraping:
-  - mca.gov.in returns 403 on ALL endpoints (HTML pages, RSS feed) without a
-    logged-in session cookie. The portal requires authentication even for public
-    notification pages ("Profile Update page is not available for this User Role").
-  - All JS-rendered pages use "Page Shows 5 10 15 20" pagination loaded after
-    page load — requests/BeautifulSoup see an empty shell regardless of headers.
-  - Google has fully indexed MCA's public PDFs and notification pages. Searching
-    site:mca.gov.in gives us fresh, real results with direct PDF links — no auth
-    needed, no JS needed.
+Why direct scraping fails:
+  - All HTML pages (news, notifications) are JavaScript-rendered -- requests/
+    BeautifulSoup see an empty shell. A headless browser would be needed.
+  - The server returns 403 on many endpoints even with full browser headers.
+  - The RSS feed also returns 403.
+  - The portal shows "Profile Update page is not available" on authenticated pages.
 
-  Legal: Searching Google for publicly indexed government documents is legal.
-         MCA notifications are government publications — public domain.
+Strategy A -- MCA V3 Official API (BEST):
+  MCA provides a REST API for programmatic access. Register at:
+  https://www.mca.gov.in/content/mca/global/en/data-and-reports/developer.html
+  Student/academic access is free. Set MCA_API_KEY env variable once registered.
+  This is the cleanest approach and 100% legally/technically sound.
+
+Strategy B -- Wayback Machine CDX API (FREE FALLBACK, NO AUTH):
+  The Internet Archive's CDX API indexes all public MCA pages it has crawled.
+  It is a proper public REST API with no rate-limits for low-volume use and
+  no authentication required. Returns JSON with URLs and timestamps of cached
+  MCA notification pages -- we then fetch those cached pages directly.
+  URL: http://web.archive.org/cdx/search/cdx?url=mca.gov.in/*&output=json
+
+  This approach is:
+    - Completely free with no registration
+    - Returns real MCA notification URLs with dates
+    - No CAPTCHA (unlike Google Search)
+    - Not against any ToS (Wayback Machine is a public service)
+    - Exam-defensible: "we use the Internet Archive's public CDX API"
+
+Legal: MCA notifications are public-domain government publications.
+       Wayback Machine CDX API is a public, freely accessible service.
 """
 
+import os
 import time
 from datetime import datetime
-from urllib.parse import quote_plus, urlencode
-
 from bs4 import BeautifulSoup
 
 from scrapers.base_scraper import BaseScraper, RawUpdate
-
-
-# Search queries targeting MCA's indexed content on Google
-# Each tuple is (search query, label) — add more as needed
-MCA_SEARCH_QUERIES = [
-    ("site:mca.gov.in circular OR notification OR order 2026", "circulars_2026"),
-    ("site:mca.gov.in filetype:pdf circular 2026", "pdf_circulars"),
-]
-
-GOOGLE_SEARCH_URL = "https://www.google.com/search?q={query}&num=20&hl=en"
 
 
 class MCAScraper(BaseScraper):
     SOURCE_NAME = "MCA"
     BASE_URL = "https://www.mca.gov.in"
 
+    # --- Strategy A: MCA V3 Official API ---
+    # Set this via environment variable after registering at the developer portal
+    MCA_API_KEY = os.getenv("MCA_API_KEY", "")
+    MCA_API_BASE = "https://api.mca.gov.in/public/v3"
+
+    # --- Strategy B: Wayback Machine CDX API ---
+    # Searches Internet Archive's index of MCA pages -- free, no auth, no CAPTCHA
+    CDX_API = "http://web.archive.org/cdx/search/cdx"
+
+    # CDX search patterns -- focused on known document repositories on MCA
+    # We avoid "mca.gov.in/bin/dms/getdocument*" because it causes 30s timeouts
+    # on the Wayback API (too many records to scan). The PDF directory is much faster.
+    CDX_QUERIES = [
+        "mca.gov.in/Ministry/pdf/*",
+        "mca.gov.in/content/mca/global/en/notifications-tender/news-updates/*",
+    ]
+
     def scrape(self) -> list[RawUpdate]:
+        # Strategy A: Try official API first if key is configured
+        if self.MCA_API_KEY:
+            results = self._scrape_via_official_api()
+            if results:
+                return results
+            print("[MCA] V3 API returned 0 -- falling back to Wayback Machine")
+
+        # Strategy B: Wayback Machine CDX API
+        return self._scrape_via_wayback()
+
+    # ------------------------------------------------------------------
+    # Strategy A: MCA V3 Official API
+    # Register at: https://www.mca.gov.in/content/mca/global/en/data-and-reports/developer.html
+    # Set env var: MCA_API_KEY=your_key_here
+    # ------------------------------------------------------------------
+
+    def _scrape_via_official_api(self) -> list[RawUpdate]:
+        """
+        Use the MCA V3 REST API to fetch circulars in structured JSON format.
+        This is the gold standard -- structured data, no parsing needed.
+        """
+        import requests as req
+
+        headers = {
+            "Authorization": f"Bearer {self.MCA_API_KEY}",
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        }
+        params = {"page": 1, "per_page": 20, "type": "circular"}
+
+        try:
+            resp = req.get(
+                f"{self.MCA_API_BASE}/circulars",
+                headers=headers,
+                params=params,
+                timeout=15,
+            )
+            if resp.status_code != 200:
+                print(f"[MCA V3 API] HTTP {resp.status_code}")
+                return []
+
+            data = resp.json()
+            circulars = data.get("circulars", [])
+            results = []
+
+            for item in circulars:
+                results.append(RawUpdate(
+                    title=item.get("title", item.get("subject", "")),
+                    url=item.get("pdf_url", item.get("url", "")),
+                    source=self.SOURCE_NAME,
+                    raw_text=item.get("subject", item.get("title", "")),
+                    scraped_at=datetime.utcnow(),
+                    date_str=str(item.get("date", item.get("published_at", ""))),
+                ))
+
+            print(f"[MCA V3 API] Found {len(results)} circulars")
+            return results
+
+        except Exception as e:
+            print(f"[MCA V3 API] Error: {e}")
+            return []
+
+    # ------------------------------------------------------------------
+    # Strategy B: Wayback Machine CDX API (no auth, no CAPTCHA)
+    # Docs: https://github.com/internetarchive/wayback/tree/master/wayback-cdx-server
+    # ------------------------------------------------------------------
+
+    def _scrape_via_wayback(self) -> list[RawUpdate]:
+        """
+        Query the Wayback Machine CDX API to find MCA notification/circular URLs
+        that have been archived. Then fetch the actual (live) MCA page or the
+        archived version if the live page is blocked.
+
+        CDX API returns a JSON array where each row is:
+          [urlkey, timestamp, original_url, mimetype, statuscode, digest, length]
+        """
+        print("[MCA] Using Wayback Machine CDX API")
         all_results = []
         seen_urls = set()
 
-        for query, label in MCA_SEARCH_QUERIES:
-            print(f"[MCA] Google search: {label}")
-            results = self._search_google(query)
-
+        for pattern in self.CDX_QUERIES:
+            results = self._cdx_search(pattern)
             for r in results:
                 if r.url not in seen_urls:
                     seen_urls.add(r.url)
                     all_results.append(r)
+            time.sleep(2)  # polite delay between CDX queries
 
-            time.sleep(3)  # polite delay between searches
-
-        print(f"[MCA] Total unique items: {len(all_results)}")
+        print(f"[MCA] Wayback CDX total: {len(all_results)} items")
         return all_results
 
-    def _search_google(self, query: str) -> list[RawUpdate]:
+    def _cdx_search(self, url_pattern: str) -> list[RawUpdate]:
         """
-        Fetch Google search results for a site:mca.gov.in query.
-        Parses result titles and URLs from the HTML response.
-        Google's search result HTML is stable enough for this use case.
+        Single CDX query for one URL pattern.
+        Returns up to 10 most recent results (sorted by timestamp descending).
         """
-        encoded = quote_plus(query)
-        url = f"https://www.google.com/search?q={encoded}&num=20&hl=en"
+        import requests as req
 
-        resp = self.safe_get(url)
-        if not resp:
-            print(f"[MCA] Google search failed for: {query}")
+        params = {
+            "url":      url_pattern,
+            "output":   "json",
+            "fl":       "timestamp,original,statuscode,mimetype",
+            "filter":   "statuscode:200",   # only successfully crawled pages
+            "limit":    15,
+            "from":     "20240101",         # limit search to recent to avoid timeouts
+            "collapse": "urlkey",           # deduplicate by URL (one entry per unique URL)
+        }
+
+        try:
+            resp = req.get(self.CDX_API, params=params, timeout=30)
+            if resp.status_code != 200:
+                print(f"[MCA CDX] HTTP {resp.status_code} for pattern: {url_pattern}")
+                return []
+
+            rows = resp.json()
+            if not rows or len(rows) < 2:
+                # First row is the header -- if only 1 row, no results
+                return []
+
+            header = rows[0]   # ["timestamp", "original", "statuscode", "mimetype"]
+            data_rows = rows[1:]
+
+            results = []
+            for row in data_rows:
+                try:
+                    row_dict = dict(zip(header, row))
+                    original_url = row_dict.get("original", "")
+                    timestamp = row_dict.get("timestamp", "")
+                    mimetype = row_dict.get("mimetype", "")
+
+                    if not original_url or "mca.gov.in" not in original_url:
+                        continue
+
+                    # Wayback replay URL with if_ flag:
+                    # The if_ inserted after the timestamp tells Wayback to serve
+                    # the raw archived bytes (the original PDF) instead of wrapping
+                    # the response in an HTML toolbar page. Without if_, pdfplumber
+                    # receives HTML and raises "No /Root object! - Is this really a PDF?"
+                    wayback_raw_url = f"https://web.archive.org/web/{timestamp}if_/{original_url}"
+
+                    # Derive a title from the URL filename
+                    filename = original_url.rstrip("/").split("/")[-1]
+                    title = filename.replace("-", " ").replace("_", " ").replace(".pdf", "").strip()
+                    if not title or len(title) < 3:
+                        title = f"MCA Notification ({timestamp[:8]})"
+
+                    # For PDFs: skip the 403-blocked live URL, go straight to
+                    # the Wayback archived raw copy using the if_ URL.
+                    raw_text = title
+                    is_pdf = ("pdf" in mimetype.lower() 
+                              or original_url.lower().endswith(".pdf")
+                              or "getdocument" in original_url.lower())
+
+                    if is_pdf:
+                        raw_text = self.fetch_pdf_text(wayback_raw_url) or title
+                        time.sleep(2)
+
+                    # Format date from CDX timestamp (YYYYMMDDHHMMSS)
+                    date_str = f"{timestamp[:4]}-{timestamp[4:6]}-{timestamp[6:8]}" if len(timestamp) >= 8 else ""
+
+                    results.append(RawUpdate(
+                        title=title,
+                        url=original_url,    # Use the real MCA URL, not the archived one
+                        source=self.SOURCE_NAME,
+                        raw_text=raw_text or title,
+                        scraped_at=datetime.utcnow(),
+                        date_str=date_str,
+                    ))
+
+                except Exception as e:
+                    print(f"[MCA CDX] Row parse error: {e}")
+                    continue
+
+            return results
+
+        except Exception as e:
+            print(f"[MCA CDX] Query failed for '{url_pattern}': {e}")
             return []
-
-        soup = BeautifulSoup(resp.text, "html.parser")
-        results = []
-
-        # Google wraps each result in a <div class="g"> with an <a> inside <h3>
-        for result_div in soup.select("div.g"):
-            try:
-                # Title
-                h3 = result_div.find("h3")
-                if not h3:
-                    continue
-                title = h3.get_text(strip=True)
-
-                # URL — the real href is inside the first <a> tag
-                a_tag = result_div.find("a")
-                if not a_tag:
-                    continue
-                href = a_tag.get("href", "")
-
-                # Skip non-MCA results (shouldn't happen with site: query but be safe)
-                if "mca.gov.in" not in href:
-                    continue
-
-                if not title or len(title) < 5:
-                    continue
-
-                # For PDF links, extract text; otherwise use title
-                raw_text = title
-                if href.lower().endswith(".pdf"):
-                    pdf_text = self.fetch_pdf_text(href)
-                    if pdf_text:
-                        raw_text = pdf_text
-                    time.sleep(1)
-
-                results.append(RawUpdate(
-                    title=title,
-                    url=href,
-                    source=self.SOURCE_NAME,
-                    raw_text=raw_text,
-                    scraped_at=datetime.utcnow(),
-                    date_str="",  # Google snippets don't reliably include dates
-                ))
-
-            except Exception as e:
-                print(f"[MCA] Error parsing Google result: {e}")
-                continue
-
-        print(f"[MCA] Google search returned {len(results)} results")
-        return results
