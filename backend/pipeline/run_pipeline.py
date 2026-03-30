@@ -1,11 +1,11 @@
 """
-NLP Pipeline Demo Runner
-------------------------
+NLP Pipeline Runner  —  Stage 02 (Eval 1: TF-IDF + Logistic Regression)
+------------------------------------------------------------------------
 Loads dummy_policies.json, runs each policy through:
-  1. Deduplicator  → skip if duplicate
-  2. Classifier    → assign category
-  3. Urgency scorer → assign urgency level + score
-  4. Summariser    → generate extractive summary
+  1. Deduplicator      → skip if duplicate
+  2. TF-IDF Classifier → assign category + confidence (ML model)
+  3. Urgency Scorer    → assign urgency level + score
+  4. Summariser        → generate extractive summary
 
 Run from backend/ directory:
     python pipeline/run_pipeline.py
@@ -17,7 +17,7 @@ from pathlib import Path
 # Allow importing sibling packages
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from pipeline.classifier import classify
+from pipeline.tfidf_classifier import classify, train as train_model, MODEL_PATH
 from pipeline.deduplicator import Deduplicator
 from pipeline.summariser import summarise
 from pipeline.urgency import score_urgency
@@ -26,6 +26,13 @@ DUMMY_DATA = Path(__file__).parent / "dummy_policies.json"
 
 
 def run():
+    # ── Step 0: Ensure TF-IDF model is trained ───────────────────────────────
+    if not MODEL_PATH.exists():
+        print("[INFO] No trained model found — training TF-IDF + LogReg now...")
+        train_model(verbose=True)
+    else:
+        print(f"[INFO] Loaded pre-trained TF-IDF model from: {MODEL_PATH}")
+
     with open(DUMMY_DATA, encoding="utf-8") as f:
         policies = json.load(f)
 
@@ -33,7 +40,7 @@ def run():
     results = []
 
     print(f"\n{'='*70}")
-    print(f"  NORMIFY — NLP Classification Pipeline Demo ({len(policies)} policies)")
+    print(f"  NORMIFY — NLP Pipeline  |  TF-IDF + Logistic Regression  |  {len(policies)} policies")
     print(f"{'='*70}\n")
 
     for policy in policies:

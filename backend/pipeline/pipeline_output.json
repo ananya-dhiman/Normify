@@ -5,15 +5,8 @@
     "portal": "MeitY",
     "category": "Data Privacy & Protection",
     "category_id": "data_privacy",
-    "confidence": 0.6,
-    "matched_keywords": [
-      "personal data",
-      "data protection",
-      "consent",
-      "data fiduciary",
-      "data principal",
-      "data localisation"
-    ],
+    "confidence": 0.8138,
+    "matched_keywords": [],
     "urgency": "critical",
     "urgency_score": 1.0,
     "summary": "Under the Digital Personal Data Protection Act 2023, every data fiduciary must obtain explicit consent from the data principal before processing personal data. Non-compliance shall attract a penalty of up to INR 250 crore."
@@ -24,13 +17,8 @@
     "portal": "SEBI",
     "category": "Financial Reporting & Disclosure",
     "category_id": "financial_reporting",
-    "confidence": 0.4,
-    "matched_keywords": [
-      "audit",
-      "financial statement",
-      "disclosure",
-      "material information"
-    ],
+    "confidence": 0.807,
+    "matched_keywords": [],
     "urgency": "high",
     "urgency_score": 0.75,
     "summary": "SEBI has amended the Listing Obligations and Disclosure Requirements (LODR) regulations to mandate quarterly financial statement disclosure within 45 days of quarter end. Material information affecting share price must be disclosed immediately."
@@ -41,16 +29,8 @@
     "portal": "CERT-In",
     "category": "Cybersecurity & IT Compliance",
     "category_id": "cybersecurity",
-    "confidence": 0.7,
-    "matched_keywords": [
-      "CERT-In",
-      "cyber incident",
-      "data breach",
-      "IT Act",
-      "vulnerability",
-      "SIEM",
-      "ransomware"
-    ],
+    "confidence": 0.857,
+    "matched_keywords": [],
     "urgency": "critical",
     "urgency_score": 1.0,
     "summary": "CERT-In mandates that all entities report cyber incidents including ransomware attacks, data breaches, and vulnerability exploitation within 6 hours of detection. Organisations must maintain logs for 180 days within Indian jurisdiction."
@@ -61,12 +41,8 @@
     "portal": "CBIC",
     "category": "Tax & GST Compliance",
     "category_id": "tax_compliance",
-    "confidence": 0.3,
-    "matched_keywords": [
-      "GST",
-      "TDS",
-      "GSTR"
-    ],
+    "confidence": 0.4033,
+    "matched_keywords": [],
     "urgency": "medium",
     "urgency_score": 0.5,
     "summary": "The Central Board of Indirect Taxes and Customs (CBIC) has issued an advisory on revised GSTR-3B filing procedures. Taxpayers must reconcile ITC with GSTR-2B before filing."
@@ -77,15 +53,8 @@
     "portal": "CPCB",
     "category": "Environmental Compliance",
     "category_id": "environmental",
-    "confidence": 0.6,
-    "matched_keywords": [
-      "ESG",
-      "carbon emission",
-      "pollution",
-      "environmental clearance",
-      "sustainability",
-      "wastewater"
-    ],
+    "confidence": 0.6777,
+    "matched_keywords": [],
     "urgency": "low",
     "urgency_score": 0.25,
     "summary": "The Central Pollution Control Board has notified revised environmental clearance norms for industrial units. Carbon emission limits have been reduced by 15%."
@@ -96,16 +65,8 @@
     "portal": "MoLE",
     "category": "Labour & Employment Law",
     "category_id": "labour_law",
-    "confidence": 0.6364,
-    "matched_keywords": [
-      "PF",
-      "ESIC",
-      "minimum wages",
-      "labour code",
-      "employee",
-      "sexual harassment",
-      "POSH"
-    ],
+    "confidence": 0.8519,
+    "matched_keywords": [],
     "urgency": "critical",
     "urgency_score": 1.0,
     "summary": "The Code on Social Security 2020 extends Provident Fund (PF) and ESIC coverage to gig workers and platform employees. The minimum wages for contract workers have been revised upward under the Labour Code."
@@ -116,17 +77,8 @@
     "portal": "FIU-IND",
     "category": "Anti-Corruption & AML",
     "category_id": "anti_corruption",
-    "confidence": 0.8,
-    "matched_keywords": [
-      "PMLA",
-      "KYC",
-      "money laundering",
-      "PEP",
-      "suspicious transaction",
-      "AML",
-      "CFT",
-      "beneficial owner"
-    ],
+    "confidence": 0.8531,
+    "matched_keywords": [],
     "urgency": "high",
     "urgency_score": 0.75,
     "summary": "The Prevention of Money Laundering Act (PMLA) amendment requires reporting entities to identify beneficial owners with 25% or more ownership. Enhanced KYC is mandatory for Politically Exposed Persons (PEP)."
@@ -137,16 +89,8 @@
     "portal": "MCA",
     "category": "Corporate Governance",
     "category_id": "corporate_governance",
-    "confidence": 0.7778,
-    "matched_keywords": [
-      "board of directors",
-      "independent director",
-      "AGM",
-      "shareholder",
-      "voting rights",
-      "related party",
-      "Companies Act"
-    ],
+    "confidence": 0.7505,
+    "matched_keywords": [],
     "urgency": "low",
     "urgency_score": 0.25,
     "summary": "The Ministry of Corporate Affairs has issued a discussion paper on proposed amendments to independent director qualification norms under the Companies Act. The consultation paper invites public comment by April 30, 2024."
@@ -157,15 +101,8 @@
     "portal": "MeitY",
     "category": "Data Privacy & Protection",
     "category_id": "data_privacy",
-    "confidence": 0.6,
-    "matched_keywords": [
-      "personal data",
-      "data protection",
-      "consent",
-      "data fiduciary",
-      "data principal",
-      "data localisation"
-    ],
+    "confidence": 0.8138,
+    "matched_keywords": [],
     "urgency": "critical",
     "urgency_score": 1.0,
     "summary": "Under the Digital Personal Data Protection Act 2023, every data fiduciary must obtain explicit consent from the data principal before processing personal data. Non-compliance shall attract a penalty of up to INR 250 crore."
