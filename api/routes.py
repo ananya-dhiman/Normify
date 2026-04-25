@@ -33,13 +33,19 @@ bp = Blueprint("api", __name__)
 QUICK_MODE_LIMIT = 3
 
 
-def raw_update_to_dict(u) -> dict:
-    """Convert a RawUpdate dataclass to a JSON-serialisable dict."""
+def raw_update_to_dict(u, quick: bool = False) -> dict:
+    """Convert a RawUpdate dataclass to a JSON-serialisable dict.
+
+    Args:
+        quick: If True, truncate raw_text to 300 chars (fast preview).
+               If False (full mode), include up to 5000 chars of extracted content.
+    """
+    max_text = 300 if quick else 5000
     return {
         "title":      u.title,
         "url":        u.url,
         "source":     u.source,
-        "raw_text":   u.raw_text[:300] if u.raw_text else "",
+        "raw_text":   u.raw_text[:max_text] if u.raw_text else "",
         "scraped_at": u.scraped_at.isoformat() if u.scraped_at else "",
         "date_str":   u.date_str,
     }
@@ -105,7 +111,7 @@ def scrape_all():
             if quick:
                 updates = apply_quick_mode(updates)
             summary[source] = len(updates)
-            combined.extend([raw_update_to_dict(u) for u in updates])
+            combined.extend([raw_update_to_dict(u, quick=quick) for u in updates])
             print(f"[API/all] {source}: {len(updates)} items {'(quick)' if quick else ''}")
         except Exception as e:
             print(f"[API/all] Error in '{source}': {e}")
@@ -148,7 +154,7 @@ def scrape_one(source: str):
             "source":  source,
             "mode":    "quick" if quick else "full",
             "count":   len(updates),
-            "results": [raw_update_to_dict(u) for u in updates],
+            "results": [raw_update_to_dict(u, quick=quick) for u in updates],
         })
     except Exception as e:
         return jsonify({

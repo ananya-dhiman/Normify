@@ -16,6 +16,7 @@ from api.routes import bp
 
 def create_app():
     app = Flask(__name__)
+    app.json.ensure_ascii = False  # DO NOT encode unicode (like Hindi text) as \uXXXX escapes
     CORS(app)  # Allow cross-origin requests (useful for testing from browser)
     app.register_blueprint(bp)
     return app
