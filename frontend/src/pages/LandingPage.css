@@ -22,13 +22,13 @@
 
 .hero-glow {
   position: absolute;
-  top: 30%;
+  top: 20%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 600px;
-  height: 600px;
+  width: 800px;
+  height: 800px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(2, 195, 154, 0.08) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(26, 115, 232, 0.04) 0%, transparent 70%);
   pointer-events: none;
 }
 
@@ -36,26 +36,23 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 20px;
+  padding: 8px 16px;
   border-radius: var(--radius-full);
-  background: rgba(2, 195, 154, 0.1);
-  border: 1px solid rgba(2, 195, 154, 0.2);
-  color: var(--color-accent);
+  background: #E8F0FE;
+  border: 1px solid #D2E3FC;
+  color: #1967D2;
   font-size: var(--font-size-sm);
-  font-weight: 600;
-  margin-bottom: 28px;
+  font-weight: 500;
+  margin-bottom: 24px;
 }
 
 .hero-title {
   font-size: var(--font-size-6xl);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.1;
-  letter-spacing: -2px;
+  letter-spacing: -1.5px;
   margin-bottom: 24px;
-  background: linear-gradient(135deg, #FFFFFF 0%, #A0AEC0 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--color-text-primary);
 }
 
 .hero-subtitle {
@@ -85,10 +82,10 @@
 
 /* ---- Stats Bar ---- */
 .stats-bar {
-  background: rgba(26, 37, 64, 0.6);
+  background: #FFFFFF;
   border-top: 1px solid var(--color-border);
   border-bottom: 1px solid var(--color-border);
-  padding: 40px 24px;
+  padding: 48px 24px;
 }
 
 .stats-bar-inner {
@@ -106,8 +103,8 @@
 .stat-item-value {
   display: block;
   font-size: var(--font-size-4xl);
-  font-weight: 800;
-  color: var(--color-accent);
+  font-weight: 700;
+  color: var(--color-primary);
   margin-bottom: 4px;
 }
 
@@ -122,7 +119,7 @@
 }
 
 .section-alt {
-  background: rgba(26, 37, 64, 0.3);
+  background: #F8F9FA;
 }
 
 .section-inner {
@@ -171,21 +168,21 @@
   top: 16px;
   right: 20px;
   font-size: var(--font-size-5xl);
-  font-weight: 800;
-  color: rgba(255, 255, 255, 0.04);
+  font-weight: 700;
+  color: #F1F3F4;
   line-height: 1;
 }
 
 .step-icon-wrap {
-  width: 60px;
-  height: 60px;
+  width: 56px;
+  height: 56px;
   margin: 0 auto 20px;
-  border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, var(--color-secondary), var(--color-accent));
+  border-radius: var(--radius-md);
+  background: #E8F0FE;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--color-primary);
 }
 
 .step-title {
@@ -265,7 +262,7 @@
 }
 
 .comparison-table .highlight-col {
-  background: rgba(2, 195, 154, 0.05);
+  background: rgba(26, 115, 232, 0.02);
 }
 
 .comparison-table .check {
@@ -289,8 +286,8 @@
 /* ---- Footer ---- */
 .footer {
   border-top: 1px solid var(--color-border);
-  padding: 48px 24px;
-  background: rgba(15, 22, 40, 0.8);
+  padding: 64px 24px;
+  background: #FFFFFF;
 }
 
 .footer-inner {

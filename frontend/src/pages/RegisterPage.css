@@ -139,19 +139,19 @@
 }
 
 .category-checkbox.checked {
-  border-color: var(--color-accent);
-  background: rgba(2, 195, 154, 0.06);
+  border-color: var(--color-primary);
+  background: #E8F0FE;
   color: var(--color-text-primary);
 }
 
 .category-checkbox.checked .category-check-icon {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: #0F1628;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #FFFFFF;
 }
 
 .category-checkbox:hover {
-  border-color: rgba(255, 255, 255, 0.15);
+  border-color: var(--color-primary);
 }
 
 /* ---- Alert Cards ---- */
@@ -177,17 +177,18 @@
 }
 
 .alert-card:hover {
-  border-color: rgba(255, 255, 255, 0.15);
+  border-color: var(--color-primary);
+  background: #F8F9FA;
 }
 
 .alert-card.selected {
-  border-color: var(--color-accent);
-  background: rgba(2, 195, 154, 0.06);
+  border-color: var(--color-primary);
+  background: #E8F0FE;
   color: var(--color-text-primary);
 }
 
 .alert-card.selected svg {
-  color: var(--color-accent);
+  color: var(--color-primary);
 }
 
 .alert-card-title {
@@ -222,8 +223,8 @@
 }
 
 .lang-btn.active {
-  background: var(--color-accent);
-  color: #0F1628;
+  background: var(--color-primary);
+  color: #FFFFFF;
 }
 
 /* ---- Step Actions ---- */

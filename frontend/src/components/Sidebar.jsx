@@ -66,9 +66,7 @@ export default function Sidebar() {
           ))}
         </nav>
 
-        <div className="sidebar-disclaimer">
-          AI-generated content. Consult a CA for legal advice.
-        </div>
+        
       </aside>
     </>
   );

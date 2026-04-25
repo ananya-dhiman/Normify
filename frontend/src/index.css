@@ -5,23 +5,23 @@
 /* ---------- CSS Custom Properties ---------- */
 :root {
   /* Colors */
-  --color-primary: #1E2761;
-  --color-secondary: #028090;
-  --color-accent: #02C39A;
-  --color-bg: #0F1628;
-  --color-card-bg: #1A2540;
-  --color-card-bg-hover: #1f2d4d;
-  --color-text-primary: #FFFFFF;
-  --color-text-secondary: #A0AEC0;
-  --color-text-muted: #6B7A94;
-  --color-success: #48BB78;
-  --color-warning: #F6AD55;
-  --color-danger: #FC8181;
-  --color-border: rgba(255, 255, 255, 0.08);
-  --color-border-accent: rgba(2, 195, 154, 0.3);
+  --color-primary: #1A73E8; /* Google Blue */
+  --color-secondary: #4285F4;
+  --color-accent: #1A73E8;
+  --color-bg: #F8F9FA;
+  --color-card-bg: #FFFFFF;
+  --color-card-bg-hover: #F1F3F4;
+  --color-text-primary: #202124;
+  --color-text-secondary: #5F6368;
+  --color-text-muted: #80868B;
+  --color-success: #34A853; /* Google Green */
+  --color-warning: #FBBC04; /* Google Yellow */
+  --color-danger: #EA4335; /* Google Red */
+  --color-border: #DADCE0;
+  --color-border-accent: rgba(26, 115, 232, 0.3);
 
   /* Typography */
-  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-family: 'Inter', 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
   --font-size-base: 1rem;
@@ -35,24 +35,24 @@
 
   /* Spacing */
   --sidebar-width: 260px;
-  --header-height: 70px;
+  --header-height: 64px;
 
   /* Border Radius */
-  --radius-sm: 6px;
+  --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
-  --radius-xl: 16px;
+  --radius-xl: 24px;
   --radius-full: 9999px;
 
   /* Shadows */
-  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.4);
-  --shadow-glow: 0 0 20px rgba(2, 195, 154, 0.15);
+  --shadow-card: 0 1px 2px 0 rgba(60,64,67,.3), 0 1px 3px 1px rgba(60,64,67,.15);
+  --shadow-lg: 0 4px 16px rgba(60,64,67, 0.15);
+  --shadow-glow: 0 0 12px rgba(26, 115, 232, 0.1);
 
   /* Transitions */
   --transition-fast: 150ms ease;
-  --transition-base: 250ms ease;
-  --transition-slow: 400ms ease;
+  --transition-base: 200ms ease;
+  --transition-slow: 350ms ease;
 }
 
 /* ---------- Reset & Base ---------- */
@@ -144,25 +144,25 @@ input, select, textarea {
 }
 
 .btn-accent {
-  background: var(--color-accent);
-  color: #0F1628;
-  font-weight: 700;
+  background: var(--color-primary);
+  color: #FFFFFF;
+  font-weight: 600;
 }
 .btn-accent:hover {
-  background: #00d6a4;
-  box-shadow: 0 4px 20px rgba(2, 195, 154, 0.4);
+  background: #1765cc;
+  box-shadow: 0 1px 3px 1px rgba(60,64,67,0.15), 0 1px 2px 0 rgba(60,64,67,0.3);
   transform: translateY(-1px);
 }
 
 .btn-ghost {
   background: transparent;
-  color: var(--color-text-primary);
+  color: var(--color-text-secondary);
   border: 1px solid var(--color-border);
 }
 .btn-ghost:hover {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
-  background: rgba(2, 195, 154, 0.05);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: rgba(26, 115, 232, 0.04);
 }
 
 .btn-success {
@@ -222,12 +222,12 @@ input, select, textarea {
 .input-field {
   width: 100%;
   padding: 12px 16px;
-  background: rgba(255, 255, 255, 0.05);
+  background: #FFFFFF;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   color: var(--color-text-primary);
   font-size: var(--font-size-sm);
-  transition: border-color var(--transition-fast);
+  transition: all var(--transition-fast);
 }
 
 .input-field::placeholder {
@@ -269,7 +269,7 @@ select.input-field {
 }
 
 select.input-field option {
-  background: var(--color-card-bg);
+  background: #FFFFFF;
   color: var(--color-text-primary);
 }
 

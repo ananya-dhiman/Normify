@@ -84,7 +84,8 @@
 }
 
 .checklist-item:hover {
-  border-color: rgba(255, 255, 255, 0.12);
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-lg);
 }
 
 .checklist-item.item-completed {
@@ -175,9 +176,9 @@
   color: var(--color-text-secondary);
   line-height: 1.6;
   padding: 14px;
-  background: rgba(255, 255, 255, 0.02);
+  background: #F8F9FA;
   border-radius: var(--radius-md);
-  border-left: 2px solid var(--color-secondary);
+  border-left: 2px solid var(--color-primary);
   margin-bottom: 12px;
 }
 
