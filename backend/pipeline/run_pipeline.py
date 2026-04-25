@@ -29,7 +29,7 @@ def run():
     # ── Step 0: Ensure BERT model is trained ────────────────────────────────
     if not MODEL_DIR.exists():
         print("[INFO] No trained model found — training DistilBERT now (this may take a few minutes)...")
-        train_model(epochs=1, verbose=True)
+        train_model(epochs=2, verbose=True)
     else:
         print(f"[INFO] Loaded pre-trained DistilBERT model from: {MODEL_DIR}")
 

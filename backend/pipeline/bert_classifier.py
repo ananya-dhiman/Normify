@@ -33,6 +33,16 @@ TRAINING_DATA = _BASE / "training_data.json"
 MODEL_DIR     = _BASE / "bert_model"
 
 # ── Category metadata (id → human label) ──────────────────────────────────────
+CATEGORIES = [
+    "data_privacy", "financial_reporting", "environmental", 
+    "labour_law", "corporate_governance", "tax_compliance", 
+    "cybersecurity", "anti_corruption", "unclassified"
+]
+
+LABEL2ID = {cat: i for i, cat in enumerate(CATEGORIES)}
+ID2LABEL = {i: cat for i, cat in enumerate(CATEGORIES)}
+
+# Human-friendly labels for UI
 CATEGORY_LABELS: Dict[str, str] = {
     "data_privacy":         "Data Privacy & Protection",
     "financial_reporting":  "Financial Reporting & Disclosure",
@@ -42,12 +52,9 @@ CATEGORY_LABELS: Dict[str, str] = {
     "tax_compliance":       "Tax & GST Compliance",
     "cybersecurity":        "Cybersecurity & IT Compliance",
     "anti_corruption":      "Anti-Corruption & AML",
+    "unclassified":         "General / Unclassified"
 }
 
-# Create a mapping from label to ID and vice versa
-LABELS = sorted(list(CATEGORY_LABELS.keys()))
-LABEL2ID = {label: i for i, label in enumerate(LABELS)}
-ID2LABEL = {i: label for i, label in enumerate(LABELS)}
 
 @dataclass
 class ClassificationResult:
@@ -100,32 +107,36 @@ def train(epochs: int = 3, batch_size: int = 8, verbose: bool = True):
 
     tokenizer = DistilBertTokenizer.from_pretrained('distilbert-base-uncased')
     
-    train_encodings = tokenizer(train_texts, truncation=True, padding=True, max_length=512)
-    val_encodings = tokenizer(val_texts, truncation=True, padding=True, max_length=512)
+    train_encodings = tokenizer(train_texts, truncation=True, padding=True, max_length=128)
+    val_encodings = tokenizer(val_texts, truncation=True, padding=True, max_length=128)
 
     train_dataset = PolicyDataset(train_encodings, train_labels)
     val_dataset = PolicyDataset(val_encodings, val_labels)
 
     model = DistilBertForSequenceClassification.from_pretrained(
         'distilbert-base-uncased', 
-        num_labels=len(LABELS),
+        num_labels=len(CATEGORIES),
         id2label=ID2LABEL,
         label2id=LABEL2ID
     )
 
     training_args = TrainingArguments(
         output_dir=str(_BASE / "results"),
-        num_train_epochs=epochs,
+        num_train_epochs=2,         # Aggressively reduced epochs
+        learning_rate=2e-5,         # Lower learning rate for stability
         per_device_train_batch_size=batch_size,
         per_device_eval_batch_size=batch_size,
-        warmup_steps=50,
-        weight_decay=0.01,
+        warmup_steps=100,
+        weight_decay=0.1,           # Strong regularization
         logging_dir=str(_BASE / "logs"),
         logging_steps=10,
         eval_strategy="epoch",
         save_strategy="epoch",
         load_best_model_at_end=True,
+        metric_for_best_model="f1",
     )
+
+    from transformers import EarlyStoppingCallback
 
     trainer = Trainer(
         model=model,
@@ -133,6 +144,7 @@ def train(epochs: int = 3, batch_size: int = 8, verbose: bool = True):
         train_dataset=train_dataset,
         eval_dataset=val_dataset,
         compute_metrics=compute_metrics,
+        callbacks=[EarlyStoppingCallback(early_stopping_patience=2)] # Stop if no improvement
     )
 
     if verbose:
