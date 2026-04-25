@@ -54,7 +54,7 @@ class BaseScraper(ABC):
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     }
 
-    TIMEOUT = 15        # seconds before giving up on a request
+    TIMEOUT = 20        # seconds before giving up on a request (govt PDFs can be slow)
     MAX_RETRIES = 3
     RETRY_DELAYS = [30, 120, 300]  # seconds: 30s, 2min, 5min
 
@@ -144,7 +144,7 @@ class BaseScraper(ABC):
 
         try:
             with pdfplumber.open(io.BytesIO(resp.content)) as pdf:
-                pages = pdf.pages[:8]
+                pages = pdf.pages[:12]
                 return " ".join(p.extract_text() or "" for p in pages).strip()
         except Exception as e:
             print(f"[{self.__class__.__name__}] PDF extraction error at {url}: {e}")
