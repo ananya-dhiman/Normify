@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# Models and Results (Hugging Face)
+backend/pipeline/bert_model/
+backend/pipeline/results/
+backend/pipeline/logs/
+backend/pipeline/tfidf_model.joblib
+
+# Pipeline Output
+backend/pipeline/pipeline_output.json

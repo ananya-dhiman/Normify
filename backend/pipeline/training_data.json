@@ -14,6 +14,8 @@
   {"text": "Data fiduciaries must maintain an accurate and up-to-date record of all data processing activities carried out under their authority.", "label": "data_privacy"},
   {"text": "A right to data portability enables data principals to receive their personal data in a machine-readable format from any data fiduciary.", "label": "data_privacy"},
   {"text": "The regulator issued an advisory requiring all health-tech platforms to comply with personal data anonymisation standards before sharing datasets.", "label": "data_privacy"},
+  {"text": "Compliance with the Data Protection Act requires organizations to perform regular audits of their data handling processes and security measures.", "label": "data_privacy"},
+  {"text": "Personal data should only be collected for specified, explicit, and legitimate purposes and not further processed in a manner incompatible with those purposes.", "label": "data_privacy"},
 
   {"text": "SEBI has amended the Listing Obligations and Disclosure Requirements regulations to mandate quarterly financial statement disclosure within 45 days of quarter end.", "label": "financial_reporting"},
   {"text": "Material information affecting share price must be disclosed immediately on stock exchanges under SEBI LODR norms.", "label": "financial_reporting"},
@@ -125,5 +127,51 @@
   {"text": "Money laundering offences under PMLA carry imprisonment of three to seven years and attachment of the proceeds of crime.", "label": "anti_corruption"},
   {"text": "CFT obligations require financial institutions to screen all transactions against the terrorist financing watchlist before processing.", "label": "anti_corruption"},
   {"text": "A risk-based approach to AML compliance requires firms to allocate greater due diligence effort to customers and transactions rated high-risk.", "label": "anti_corruption"},
-  {"text": "The FIU-IND requires all reporting entities to register on the FINnet portal and submit cash transaction reports for amounts above INR 10 lakh.", "label": "anti_corruption"}
+  {"text": "The FIU-IND requires all reporting entities to register on the FINnet portal and submit cash transaction reports for amounts above INR 10 lakh.", "label": "anti_corruption"},
+  {"text": "Anti-bribery training is mandatory for all employees interacting with government officials to prevent violations of the Prevention of Corruption Act.", "label": "anti_corruption"},
+  {"text": "Internal controls must be established to monitor and report any potential conflicts of interest that could lead to corrupt practices.", "label": "anti_corruption"},
+  {"text": "Compliance with the Foreign Contribution Regulation Act (FCRA) is necessary for entities receiving funds from international sources.", "label": "anti_corruption"},
+
+  {"text": "Network security policies must include regular updates to firewall rules and the monitoring of unauthorized access attempts.", "label": "cybersecurity"},
+  {"text": "Data encryption at rest and in transit is a mandatory requirement for all systems handling sensitive customer information.", "label": "cybersecurity"},
+  {"text": "Employee awareness programs on phishing and social engineering attacks should be conducted at least twice a year.", "label": "cybersecurity"},
+  {"text": "Security patches for all operating systems and applications must be applied within 48 hours of release for critical vulnerabilities.", "label": "cybersecurity"},
+
+  {"text": "The GST portal requires the filing of GSTR-1 by the 11th of every month for taxpayers with turnover above a certain threshold.", "label": "tax_compliance"},
+  {"text": "Income tax deductions under Section 80C allow individuals to reduce their taxable income through specific investments and expenses.", "label": "tax_compliance"},
+  {"text": "Corporate tax rates for new manufacturing companies have been reduced to encourage industrial growth and investment.", "label": "tax_compliance"},
+  {"text": "Customs duty on imported electronics has been revised to promote local manufacturing under the 'Make in India' initiative.", "label": "tax_compliance"},
+
+  {"text": "Board committees such as the Audit, Nomination, and Remuneration committees must have a clear charter and report to the full board.", "label": "corporate_governance"},
+  {"text": "Shareholder meetings must be conducted with proper notice and the availability of proxy voting for those unable to attend in person.", "label": "corporate_governance"},
+  {"text": "The code of conduct for directors and senior management must be published on the company website for public access.", "label": "corporate_governance"},
+  {"text": "Whistleblower policies should provide a safe mechanism for employees to report unethical behavior without fear of retaliation.", "label": "corporate_governance"},
+
+  {"text": "The Maternity Benefit Act provides for paid leave and other benefits for female employees to support their health and wellbeing.", "label": "labour_law"},
+  {"text": "Overtime wages must be paid at double the ordinary rate for any work performed beyond the standard 48 hours per week.", "label": "labour_law"},
+  {"text": "The Factories Act mandates the provision of adequate ventilation, lighting, and sanitation facilities in all manufacturing units.", "label": "labour_law"},
+  {"text": "Employee insurance schemes must cover medical expenses and provide compensation in case of workplace accidents or injuries.", "label": "labour_law"},
+
+  {"text": "Environmental clearances for mining projects require a detailed rehabilitation and resettlement plan for affected communities.", "label": "environmental"},
+  {"text": "The use of renewable energy sources such as solar and wind power is being incentivized through tax breaks and subsidies.", "label": "environmental"},
+  {"text": "Hazardous waste management rules specify the procedures for the collection, storage, and disposal of industrial waste materials.", "label": "environmental"},
+  {"text": "Noise pollution limits for industrial, commercial, and residential areas must be strictly adhered to as per the CPCB guidelines.", "label": "environmental"},
+
+  {"text": "Financial disclosures must include a statement of cash flows to provide insights into the company's liquidity and solvency.", "label": "financial_reporting"},
+  {"text": "Consolidated financial statements must aggregate the performance of all subsidiaries and associates under the parent company.", "label": "financial_reporting"},
+  {"text": "Revenue recognition policies must be consistent with the matching principle to ensure accurate reporting of periodic income.", "label": "financial_reporting"},
+  {"text": "Inventory valuation methods such as FIFO or Weighted Average must be disclosed in the notes to the financial statements.", "label": "financial_reporting"},
+
+  {"text": "Data protection officers are responsible for ensuring that the organization complies with all applicable privacy laws and regulations.", "label": "data_privacy"},
+  {"text": "The right to be forgotten allows individuals to request the deletion of their personal data when it is no longer needed for the original purpose.", "label": "data_privacy"},
+  {"text": "Privacy by design principles should be integrated into the development of new products and services from the outset.", "label": "data_privacy"},
+  {"text": "International data transfer agreements must be vetted to ensure that they provide a level of protection equivalent to local laws.", "label": "data_privacy"},
+  {"text": "Under the Digital Personal Data Protection Act 2023, every data fiduciary must obtain explicit consent from the data principal before processing personal data. Non-compliance shall attract a penalty of up to INR 250 crore. Organisations must appoint a Data Protection Officer and implement data localisation requirements for sensitive data.", "label": "data_privacy"},
+  {"text": "SEBI has amended the Listing Obligations and Disclosure Requirements (LODR) regulations to mandate quarterly financial statement disclosure within 45 days of quarter end. Material information affecting share price must be disclosed immediately. Audit committee oversight of related party transactions is now mandatory.", "label": "financial_reporting"},
+  {"text": "CERT-In mandates that all entities report cyber incidents including ransomware attacks, data breaches, and vulnerability exploitation within 6 hours of detection. Organisations must maintain logs for 180 days within Indian jurisdiction. Failure to report constitutes a criminal liability under Section 70B of the IT Act.", "label": "cybersecurity"},
+  {"text": "The Central Board of Indirect Taxes and Customs (CBIC) has issued an advisory on revised GSTR-3B filing procedures. Taxpayers must reconcile ITC with GSTR-2B before filing. TDS provisions under GST for government entities have been updated.", "label": "tax_compliance"},
+  {"text": "The Central Pollution Control Board has notified revised environmental clearance norms for industrial units. Carbon emission limits have been reduced by 15%. Mandatory wastewater treatment and zero liquid discharge norms apply to textile and chemical industries. ESG disclosure requirements are now mandatory for listed companies.", "label": "environmental"},
+  {"text": "The Code on Social Security 2020 extends Provident Fund (PF) and ESIC coverage to gig workers and platform employees. The minimum wages for contract workers have been revised upward under the Labour Code. Employers must register all new employees within 30 days of joining. Sexual harassment policies (POSH) must be displayed prominently.", "label": "labour_law"},
+  {"text": "The Prevention of Money Laundering Act (PMLA) amendment requires reporting entities to identify beneficial owners with 25% or more ownership. Enhanced KYC is mandatory for Politically Exposed Persons (PEP). Suspicious transaction reports must be filed within 7 days. AML and CFT compliance programmes must be reviewed annually.", "label": "anti_corruption"},
+  {"text": "The Ministry of Corporate Affairs has issued a discussion paper on proposed amendments to independent director qualification norms under the Companies Act. AGM procedures and shareholder voting rights for related party transactions are proposed to be strengthened.", "label": "corporate_governance"}
 ]
