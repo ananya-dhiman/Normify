@@ -17,10 +17,8 @@ from scrapers.base_scraper import BaseScraper, RawUpdate
 
 
 RSS_FEEDS = {
-    # MCA - their scraper-accessible RSS (HTML pages 403, but this endpoint may work)
-    # If this also 403s at runtime, remove MCA from RSS and keep the HTML scraper
-    # with added headers: {"User-Agent": "Mozilla/5.0", "Accept": "text/html"}
-    "MCA": "https://www.mca.gov.in/MCAGateway/rss/mcanews.xml",  # try this; fallback below
+    
+    
 
     # Income Tax India — two separate live feeds (confirmed active as of Mar 2026)
     "IncomeTax_Circulars": "https://incometaxindia.gov.in/_layouts/15/Dit/Pages/Rss.aspx?List=Latest+Tax+Updates",
