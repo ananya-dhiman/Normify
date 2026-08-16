@@ -1,11 +1,11 @@
 """
-NLP Pipeline Runner  —  Stage 02 (Eval 1: TF-IDF + Logistic Regression)
+NLP Pipeline Runner  —  Stage 02 (Eval 2: DistilBERT + T5)
 ------------------------------------------------------------------------
 Loads dummy_policies.json, runs each policy through:
   1. Deduplicator      → skip if duplicate
-  2. TF-IDF Classifier → assign category + confidence (ML model)
+  2. DistilBERT Classifier → assign category + confidence (Transformer model)
   3. Urgency Scorer    → assign urgency level + score
-  4. Summariser        → generate extractive summary
+  4. T5 Summariser     → generate abstractive summary
 
 Run from backend/ directory:
     python pipeline/run_pipeline.py
@@ -17,7 +17,7 @@ from pathlib import Path
 # Allow importing sibling packages
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from pipeline.tfidf_classifier import classify, train as train_model, MODEL_PATH
+from pipeline.bert_classifier import classify, train as train_model, MODEL_DIR
 from pipeline.deduplicator import Deduplicator
 from pipeline.summariser import summarise
 from pipeline.urgency import score_urgency
@@ -26,12 +26,12 @@ DUMMY_DATA = Path(__file__).parent / "dummy_policies.json"
 
 
 def run():
-    # ── Step 0: Ensure TF-IDF model is trained ───────────────────────────────
-    if not MODEL_PATH.exists():
-        print("[INFO] No trained model found — training TF-IDF + LogReg now...")
-        train_model(verbose=True)
+    # ── Step 0: Ensure BERT model is trained ────────────────────────────────
+    if not MODEL_DIR.exists():
+        print("[INFO] No trained model found — training DistilBERT now (this may take a few minutes)...")
+        train_model(epochs=2, verbose=True)
     else:
-        print(f"[INFO] Loaded pre-trained TF-IDF model from: {MODEL_PATH}")
+        print(f"[INFO] Loaded pre-trained DistilBERT model from: {MODEL_DIR}")
 
     with open(DUMMY_DATA, encoding="utf-8") as f:
         policies = json.load(f)
@@ -39,9 +39,9 @@ def run():
     dedup = Deduplicator()
     results = []
 
-    print(f"\n{'='*70}")
-    print(f"  NORMIFY — NLP Pipeline  |  TF-IDF + Logistic Regression  |  {len(policies)} policies")
-    print(f"{'='*70}\n")
+    print(f"\n{'='*80}")
+    print(f"  NORMIFY — NLP Pipeline  |  DistilBERT + T5 Transformers  |  {len(policies)} policies")
+    print(f"{'='*80}\n")
 
     for policy in policies:
         title = policy["title"]
@@ -49,7 +49,7 @@ def run():
 
         # 1. Deduplication
         if dedup.is_duplicate(title, body):
-            print(f"[DUPLICATE ✗] {title[:60]}")
+            print(f"[DUPLICATE] {title[:60]}")
             continue
 
         # 2. Classification
@@ -63,7 +63,7 @@ def run():
         urgency_label, urgency_score = score_urgency(body)
 
         # 4. Summary
-        summary = summarise(body, n_sentences=2)
+        summary = summarise(body, use_llm=True, max_tokens=150)
 
         result = {
             "id": policy["id"],
@@ -79,18 +79,17 @@ def run():
         }
         results.append(result)
 
-        urgency_emoji = {"critical": "🔴", "high": "🟠", "medium": "🟡", "low": "🟢"}.get(urgency_label, "⚪")
-        print(f"[OK ✓] {title[:55]:<55}")
+        urgency_emoji = {"critical": "CRITICAL", "high": "HIGH", "medium": "MEDIUM", "low": "LOW"}.get(urgency_label, "NONE")
+        print(f"[OK] {title[:55]:<55}")
         print(f"       portal   : {policy['portal']}")
         print(f"       category : {category_label} (conf={confidence:.2f})")
-        print(f"       urgency  : {urgency_emoji} {urgency_label.upper()} ({urgency_score})")
-        print(f"       keywords : {', '.join(keywords[:4])}")
+        print(f"       urgency  : {urgency_emoji} ({urgency_score})")
         print(f"       summary  : {summary[:120]}...")
         print()
 
-    print(f"{'='*70}")
+    print(f"{'='*80}")
     print(f"  Processed : {len(results)} unique | Skipped : {len(policies) - len(results)} duplicates")
-    print(f"{'='*70}\n")
+    print(f"{'='*80}\n")
 
     # Save results
     out_path = Path(__file__).parent / "pipeline_output.json"

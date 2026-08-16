@@ -5,23 +5,23 @@
     "portal": "MeitY",
     "category": "Data Privacy & Protection",
     "category_id": "data_privacy",
-    "confidence": 0.8138,
+    "confidence": 0.2944,
     "matched_keywords": [],
     "urgency": "critical",
     "urgency_score": 1.0,
-    "summary": "Under the Digital Personal Data Protection Act 2023, every data fiduciary must obtain explicit consent from the data principal before processing personal data. Non-compliance shall attract a penalty of up to INR 250 crore."
+    "summary": "every fiduciary must obtain explicit consent from the data principal before processing personal data. non-compliance shall attract a penalty of up to INR 250 crore."
   },
   {
     "id": 2,
     "title": "SEBI LODR Amendment - Quarterly Disclosure Norms",
     "portal": "SEBI",
-    "category": "Financial Reporting & Disclosure",
-    "category_id": "financial_reporting",
-    "confidence": 0.807,
+    "category": "Corporate Governance",
+    "category_id": "corporate_governance",
+    "confidence": 0.201,
     "matched_keywords": [],
     "urgency": "high",
     "urgency_score": 0.75,
-    "summary": "SEBI has amended the Listing Obligations and Disclosure Requirements (LODR) regulations to mandate quarterly financial statement disclosure within 45 days of quarter end. Material information affecting share price must be disclosed immediately."
+    "summary": "SEBI has amended the Listing Obligations and Disclosure Requirements regulations to mandate quarterly financial statement disclosure within 45 days of quarter end. material information affecting share price must be disclosed immediately."
   },
   {
     "id": 3,
@@ -29,11 +29,11 @@
     "portal": "CERT-In",
     "category": "Cybersecurity & IT Compliance",
     "category_id": "cybersecurity",
-    "confidence": 0.857,
+    "confidence": 0.3209,
     "matched_keywords": [],
     "urgency": "critical",
     "urgency_score": 1.0,
-    "summary": "CERT-In mandates that all entities report cyber incidents including ransomware attacks, data breaches, and vulnerability exploitation within 6 hours of detection. Organisations must maintain logs for 180 days within Indian jurisdiction."
+    "summary": "CERT-In mandates that all entities report cyber incidents within 6 hours of detection. failure to report constitutes a criminal liability under Section 70B of the IT Act."
   },
   {
     "id": 4,
@@ -41,11 +41,11 @@
     "portal": "CBIC",
     "category": "Tax & GST Compliance",
     "category_id": "tax_compliance",
-    "confidence": 0.4033,
+    "confidence": 0.4649,
     "matched_keywords": [],
     "urgency": "medium",
     "urgency_score": 0.5,
-    "summary": "The Central Board of Indirect Taxes and Customs (CBIC) has issued an advisory on revised GSTR-3B filing procedures. Taxpayers must reconcile ITC with GSTR-2B before filing."
+    "summary": "the central board of indirect taxes and customs has issued an advisory on revised GSTR-3B filing procedures. taxpayers must reconcile ITC with GSTR-2B before filing."
   },
   {
     "id": 5,
@@ -53,11 +53,11 @@
     "portal": "CPCB",
     "category": "Environmental Compliance",
     "category_id": "environmental",
-    "confidence": 0.6777,
+    "confidence": 0.1829,
     "matched_keywords": [],
     "urgency": "low",
     "urgency_score": 0.25,
-    "summary": "The Central Pollution Control Board has notified revised environmental clearance norms for industrial units. Carbon emission limits have been reduced by 15%."
+    "summary": "the central pollution control board has notified revised environmental clearance norms for industrial units. carbon emission limits have been reduced by 15%. mandatory wastewater treatment and zero liquid discharge norms apply to textile and chemical industries."
   },
   {
     "id": 6,
@@ -65,23 +65,23 @@
     "portal": "MoLE",
     "category": "Labour & Employment Law",
     "category_id": "labour_law",
-    "confidence": 0.8519,
+    "confidence": 0.2483,
     "matched_keywords": [],
     "urgency": "critical",
     "urgency_score": 1.0,
-    "summary": "The Code on Social Security 2020 extends Provident Fund (PF) and ESIC coverage to gig workers and platform employees. The minimum wages for contract workers have been revised upward under the Labour Code."
+    "summary": "the minimum wages for contract workers have been revised upward under the Labour Code. employers must register all new employees within 30 days of joining."
   },
   {
     "id": 7,
     "title": "PMLA Amendment - Beneficial Owner Disclosure",
     "portal": "FIU-IND",
-    "category": "Anti-Corruption & AML",
-    "category_id": "anti_corruption",
-    "confidence": 0.8531,
+    "category": "Tax & GST Compliance",
+    "category_id": "tax_compliance",
+    "confidence": 0.2096,
     "matched_keywords": [],
     "urgency": "high",
     "urgency_score": 0.75,
-    "summary": "The Prevention of Money Laundering Act (PMLA) amendment requires reporting entities to identify beneficial owners with 25% or more ownership. Enhanced KYC is mandatory for Politically Exposed Persons (PEP)."
+    "summary": "the amendment requires reporting entities to identify beneficial owners with 25% or more ownership. Enhanced KYC is mandatory for politically exposed persons (PEP)"
   },
   {
     "id": 8,
@@ -89,11 +89,11 @@
     "portal": "MCA",
     "category": "Corporate Governance",
     "category_id": "corporate_governance",
-    "confidence": 0.7505,
+    "confidence": 0.1908,
     "matched_keywords": [],
     "urgency": "low",
     "urgency_score": 0.25,
-    "summary": "The Ministry of Corporate Affairs has issued a discussion paper on proposed amendments to independent director qualification norms under the Companies Act. The consultation paper invites public comment by April 30, 2024."
+    "summary": "the consultation paper invites public comment by April 30, 2024. aGM procedures and shareholder voting rights for related party transactions are proposed to be strengthened."
   },
   {
     "id": 9,
@@ -101,10 +101,10 @@
     "portal": "MeitY",
     "category": "Data Privacy & Protection",
     "category_id": "data_privacy",
-    "confidence": 0.8138,
+    "confidence": 0.2944,
     "matched_keywords": [],
     "urgency": "critical",
     "urgency_score": 1.0,
-    "summary": "Under the Digital Personal Data Protection Act 2023, every data fiduciary must obtain explicit consent from the data principal before processing personal data. Non-compliance shall attract a penalty of up to INR 250 crore."
+    "summary": "every fiduciary must obtain explicit consent from the data principal before processing personal data. non-compliance shall attract a penalty of up to INR 250 crore."
   }
 ]
