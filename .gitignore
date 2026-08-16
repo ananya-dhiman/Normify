@@ -2,8 +2,16 @@
 __pycache__/
 *.py[cod]
 *$py.class
-venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environments
 .env
+.venv
+env/
+venv/
+ENV/
 
 # Models and Results (Hugging Face)
 backend/pipeline/bert_model/
@@ -13,3 +21,17 @@ backend/pipeline/tfidf_model.joblib
 
 # Pipeline Output
 backend/pipeline/pipeline_output.json
+
+# Frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
