@@ -26,6 +26,7 @@ from flask import Blueprint, jsonify, request
 from datetime import datetime
 
 from scrapers import SCRAPER_REGISTRY
+from api.storage import save_results
 
 bp = Blueprint("api", __name__)
 
@@ -117,11 +118,15 @@ def scrape_all():
             print(f"[API/all] Error in '{source}': {e}")
             summary[source] = f"ERROR: {str(e)[:100]}"
 
+    mode = "quick" if quick else "full"
+    saved_path = save_results("all", combined, mode)
+
     return jsonify({
         "status":    "success",
-        "mode":      "quick" if quick else "full",
+        "mode":      mode,
         "total":     len(combined),
         "by_source": summary,
+        "saved_to":  saved_path,
         "results":   combined,
     })
 
@@ -149,12 +154,17 @@ def scrape_one(source: str):
         if quick:
             updates = apply_quick_mode(updates)
 
+        mode = "quick" if quick else "full"
+        result_dicts = [raw_update_to_dict(u, quick=quick) for u in updates]
+        saved_path = save_results(source, result_dicts, mode)
+
         return jsonify({
-            "status":  "success",
-            "source":  source,
-            "mode":    "quick" if quick else "full",
-            "count":   len(updates),
-            "results": [raw_update_to_dict(u, quick=quick) for u in updates],
+            "status":   "success",
+            "source":   source,
+            "mode":     mode,
+            "count":    len(updates),
+            "saved_to": saved_path,
+            "results":  result_dicts,
         })
     except Exception as e:
         return jsonify({

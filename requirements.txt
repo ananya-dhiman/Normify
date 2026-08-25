@@ -15,7 +15,20 @@ torch>=2.2.0
 sentencepiece
 requests==2.31.0
 lxml==5.2.1
+
+# --- PDF extraction cascade (scrapers/pdf_extract.py) ---
+# pdfplumber is the always-on baseline tier. The two below are optional:
+# each is imported lazily and switches on another tier when installed.
+#   pymupdf     -> recovers PDFs whose embedded fonts have no ToUnicode
+#                  map (pdfplumber emits "(cid:12)" glyph soup on these)
+#   pytesseract -> OCR for scanned PDFs with no text layer. Also needs the
+#                  tesseract binary on PATH plus hin+eng language data:
+#                  https://github.com/UB-Mannheim/tesseract/wiki (Windows)
+# Verify what is live with: python scripts/check_extraction.py
 pdfplumber==0.11.0
+pymupdf>=1.24.0
+pytesseract>=0.3.10
+pillow>=10.0.0
 feedparser==6.0.11
 selenium==4.21.0
 webdriver-manager==4.0.1

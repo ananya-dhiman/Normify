@@ -26,8 +26,6 @@ class GSTScraper(BaseScraper):
     SOURCE_NAME = "GST"
     # This is the new URL for advisories and releases
     ADVISORY_URL = "https://services.gst.gov.in/services/advisory/advisoryandreleases"
-    # Working driver path discovered during environment fix
-    DRIVER_PATH = r'C:\Users\Admin\.wdm\drivers\chromedriver\win64\147.0.7727.117\chromedriver-win32\chromedriver.exe'
 
     def scrape(self) -> list[RawUpdate]:
         print(f"[GST] Logic: Selenium Headless Rendering")
@@ -44,7 +42,7 @@ class GSTScraper(BaseScraper):
             # Use a realistic User-Agent to avoid generic blocks
             opts.add_argument('user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36')
 
-            service = Service(self.DRIVER_PATH)
+            service = Service(self.resolve_chromedriver_path())
             driver = webdriver.Chrome(service=service, options=opts)
             driver.set_page_load_timeout(30)
             

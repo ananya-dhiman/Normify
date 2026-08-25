@@ -12,13 +12,16 @@ Ethical rules enforced here:
 - Graceful handling of 403/429/503 and network errors
 """
 
+import os
 import requests
-import pdfplumber
 import io
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Optional
+
+from scrapers import pdf_extract, relevance
+from scrapers.pdf_extract import ExtractionResult
 
 
 @dataclass
@@ -26,6 +29,10 @@ class RawUpdate:
     """
     Standard output object for every scraper.
     raw_text may be empty if PDF extraction failed — title is always present.
+
+    extraction_* record how raw_text was obtained. Anything not marked
+    quality="good" should be excluded from model training sets — see
+    pdf_extract.score() for the grading rules.
     """
     title: str
     url: str
@@ -33,6 +40,20 @@ class RawUpdate:
     raw_text: str
     scraped_at: datetime
     date_str: str = ""
+    extraction_method: str = ""     # pymupdf | pdfplumber | ocr | none
+    extraction_quality: str = ""    # good | degraded | failed
+    extraction_words: int = 0
+
+    # Filter 1 (scrapers/relevance.py): is this regulation, or FSSAI/GST's
+    # own internal business (hiring, procurement, press)? Same answer for
+    # every user — set automatically in __post_init__ from the title.
+    content_type: str = ""          # regulatory | procurement | recruitment | press | ...
+    is_noise: bool = False
+
+    def __post_init__(self):
+        result = relevance.classify(self.title)
+        self.content_type = result.content_type
+        self.is_noise = result.is_noise
 
 
 class BaseScraper(ABC):
@@ -128,24 +149,55 @@ class BaseScraper(ABC):
             print(f"[{self.__class__.__name__}] Unexpected error at {url}: {e}")
             return None
 
-    def fetch_pdf_text(self, url: str) -> str:
+    @staticmethod
+    def resolve_chromedriver_path() -> str:
         """
-        Download a PDF from url and extract its text using pdfplumber.
-        Returns empty string on any failure — callers should fall back to title.
-        Reads at most 8 pages (most govt circulars are short).
+        Resolve a working chromedriver path via webdriver-manager, correcting
+        a known Windows issue where ChromeDriverManager().install() returns
+        THIRD_PARTY_NOTICES.chromedriver instead of chromedriver.exe (it can
+        pick the wrong file out of the extracted Chrome-for-Testing bundle).
+        Shared by any scraper that needs Selenium (e.g. GST, FSSAI).
+        """
+        from webdriver_manager.chrome import ChromeDriverManager
+
+        path = ChromeDriverManager().install()
+        if os.path.basename(path) != "chromedriver.exe":
+            fixed = os.path.join(os.path.dirname(path), "chromedriver.exe")
+            if os.path.exists(fixed):
+                return fixed
+        return path
+
+    def fetch_pdf(self, url: str) -> ExtractionResult:
+        """
+        Download a PDF and extract its text via the tiered cascade
+        (PyMuPDF → pdfplumber → OCR). See scrapers/pdf_extract.py.
+
+        Returns an ExtractionResult carrying the text plus how it was
+        obtained and how good it is. The PDF is downloaded once and the
+        same bytes are handed to every tier.
         """
         resp = self.safe_get(url)
         if not resp:
-            return ""
+            return ExtractionResult("", "none", "failed", 0, "download failed")
 
-        content_type = resp.headers.get("Content-Type", "")
-        if "pdf" not in content_type.lower() and not url.lower().endswith(".pdf"):
-            return ""
+        # Trust the bytes, not the extension. Several FSSAI /upload/*.pdf
+        # links return the React app shell with Content-Type: text/html
+        # (HTTP 200) instead of the file — checking the %PDF magic number
+        # turns that into a clear diagnostic rather than a parser error.
+        body = resp.content
+        if not body[:5].startswith(b"%PDF"):
+            ctype = resp.headers.get("Content-Type", "?").split(";")[0]
+            return ExtractionResult(
+                "", "none", "failed", 0,
+                f"not a PDF (server sent {ctype}, {len(body)} bytes)",
+            )
 
-        try:
-            with pdfplumber.open(io.BytesIO(resp.content)) as pdf:
-                pages = pdf.pages[:12]
-                return " ".join(p.extract_text() or "" for p in pages).strip()
-        except Exception as e:
-            print(f"[{self.__class__.__name__}] PDF extraction error at {url}: {e}")
-            return ""
+        return pdf_extract.extract(body, label=self.__class__.__name__)
+
+    def fetch_pdf_text(self, url: str) -> str:
+        """
+        Text-only wrapper around fetch_pdf(), kept for the scrapers that
+        only want a string. Returns empty string on failure — callers
+        should fall back to the title.
+        """
+        return self.fetch_pdf(url).text
