@@ -20,10 +20,10 @@ Extraction strategy:
   - Download and extract PDF text via BaseScraper.fetch_pdf_text()
     (confirmed working with plain requests — no session/CSRF needed).
 
-Scope: single page load (~20 most recent items across all categories,
-unfiltered). The page also has category filtering and pagination (up to
-~5 pages) via JS-driven controls with no URL parameters — add Selenium
-clicks here later if more coverage is needed.
+Scope: walks all ~5 pages of the unfiltered listing (numbered buttons
+with no stable class name — matched by their visible text, "1".."5" —
+and no URL parameters, so paging is done via Selenium clicks rather
+than a fetchable query string).
 """
 
 import re
@@ -44,10 +44,12 @@ DATE_RE = re.compile(r"\[Updated\s+on\s*:\s*(\d{2}-\d{2}-\d{4})\]", re.IGNORECAS
 class FSSAIScraper(BaseScraper):
     SOURCE_NAME = "FSSAI"
     BASE_URL = "https://www.fssai.gov.in"
+    MAX_PAGES = 5  # matches the portal's own pagination — see module docstring
 
     def scrape(self) -> list[RawUpdate]:
         print("[FSSAI] Logic: Selenium Headless Rendering of /whats-new")
         results: list[RawUpdate] = []
+        seen_urls: set[str] = set()  # shared across pages so a repeat PDF isn't re-downloaded
         driver = None
 
         try:
@@ -68,13 +70,28 @@ class FSSAIScraper(BaseScraper):
             print("[FSSAI] Waiting for content to render...")
             time.sleep(10)
 
-            soup = BeautifulSoup(driver.page_source, "html.parser")
-            items = self._parse_items(soup)
-            print(f"[FSSAI] Found {len(items)} items on page.")
+            for page_num in range(1, self.MAX_PAGES + 1):
+                soup = BeautifulSoup(driver.page_source, "html.parser")
+                items = self._parse_items(soup, seen_urls)
+                print(f"[FSSAI] Page {page_num}: found {len(items)} items.")
 
-            for item in items:
-                results.append(self._enrich_with_pdf(item))
-                time.sleep(0.5)  # polite delay between PDF downloads
+                for item in items:
+                    results.append(self._enrich_with_pdf(item))
+                    time.sleep(0.5)  # polite delay between PDF downloads
+
+                if page_num == self.MAX_PAGES:
+                    break
+
+                next_page = page_num + 1
+                buttons = driver.find_elements(
+                    "xpath", f"//button[normalize-space(text())='{next_page}']"
+                )
+                if not buttons:
+                    print(f"[FSSAI] No button for page {next_page} — stopping early.")
+                    break
+
+                driver.execute_script("arguments[0].click();", buttons[0])
+                time.sleep(6)  # AJAX-rendered page swap, not a full navigation
 
         except Exception as e:
             print(f"[FSSAI] Scraper failed: {e}")
@@ -85,11 +102,15 @@ class FSSAIScraper(BaseScraper):
         print(f"[FSSAI] Successfully extracted {len(results)} items.")
         return results
 
-    def _parse_items(self, soup: BeautifulSoup) -> list[RawUpdate]:
+    def _parse_items(self, soup: BeautifulSoup, seen_urls: set[str]) -> list[RawUpdate]:
         """
         Find the deepest elements containing an [Updated on : DD-MM-YYYY]
         tag (no descendant also matches it) — this is the per-item card.
         There are no stable class names in this SPA build to select on.
+
+        seen_urls is shared across all pages of one scrape() call so the
+        same PDF isn't re-downloaded if a listing repeats an item across
+        pages (observed in practice on this SPA).
         """
         candidates = soup.find_all(
             lambda tag: tag.name in ("div", "li", "p") and DATE_RE.search(tag.get_text())
@@ -100,7 +121,6 @@ class FSSAIScraper(BaseScraper):
         ]
 
         results = []
-        seen_urls: set[str] = set()
 
         for item in leaf_items:
             text = item.get_text(separator=" ", strip=True)
