@@ -84,8 +84,21 @@ def load_unique(source_filter: str = "") -> list[dict]:
             continue
         with open(path, encoding="utf-8") as f:
             blob = json.load(f)
-        rows = blob.get("results", blob) if isinstance(blob, dict) else blob
+        if isinstance(blob, dict):
+            if "results" in blob and isinstance(blob["results"], list):
+                rows = blob["results"]
+            elif "title" in blob and "raw_text" in blob:
+                rows = [blob]
+            else:
+                continue
+        elif isinstance(blob, list):
+            rows = blob
+        else:
+            continue
+
         for row in rows:
+            if not isinstance(row, dict):
+                continue
             if "content_type" not in row:
                 # Backfill for dumps saved before scrapers/relevance.py
                 # existed — RawUpdate now sets this automatically on scrape.

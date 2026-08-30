@@ -43,12 +43,17 @@ def raw_update_to_dict(u, quick: bool = False) -> dict:
     """
     max_text = 300 if quick else 5000
     return {
-        "title":      u.title,
-        "url":        u.url,
-        "source":     u.source,
-        "raw_text":   u.raw_text[:max_text] if u.raw_text else "",
-        "scraped_at": u.scraped_at.isoformat() if u.scraped_at else "",
-        "date_str":   u.date_str,
+        "title":              u.title,
+        "url":                u.url,
+        "source":             u.source,
+        "raw_text":           u.raw_text[:max_text] if u.raw_text else "",
+        "scraped_at":         u.scraped_at.isoformat() if u.scraped_at else "",
+        "date_str":           u.date_str,
+        "content_type":       getattr(u, "content_type", "regulatory"),
+        "is_noise":           getattr(u, "is_noise", False),
+        "extraction_method":  getattr(u, "extraction_method", ""),
+        "extraction_quality": getattr(u, "extraction_quality", ""),
+        "extraction_words":   getattr(u, "extraction_words", 0),
     }
 
 

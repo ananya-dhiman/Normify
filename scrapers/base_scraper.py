@@ -150,22 +150,56 @@ class BaseScraper(ABC):
             return None
 
     @staticmethod
+    def get_webdriver():
+        """
+        Instantiate a headless browser (Chrome or Edge) with fallback.
+        Works across systems whether Chrome or Edge is installed.
+        """
+        from selenium import webdriver
+        from selenium.webdriver.chrome.options import Options as ChromeOptions
+        from selenium.webdriver.edge.options import Options as EdgeOptions
+
+        # Try Chrome first
+        try:
+            opts = ChromeOptions()
+            opts.add_argument("--headless=new")
+            opts.add_argument("--no-sandbox")
+            opts.add_argument("--disable-gpu")
+            opts.add_argument("--window-size=1920,1080")
+            opts.add_argument("user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+            return webdriver.Chrome(options=opts)
+        except Exception:
+            pass
+
+        # Fallback to Edge
+        try:
+            edge_opts = EdgeOptions()
+            edge_opts.add_argument("--headless=new")
+            edge_opts.add_argument("--no-sandbox")
+            edge_opts.add_argument("--disable-gpu")
+            edge_opts.add_argument("--window-size=1920,1080")
+            edge_opts.add_argument("user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+            return webdriver.Edge(options=edge_opts)
+        except Exception as e:
+            raise RuntimeError(f"Could not initialize Chrome or Edge WebDriver: {e}")
+
+    @staticmethod
     def resolve_chromedriver_path() -> str:
         """
         Resolve a working chromedriver path via webdriver-manager, correcting
         a known Windows issue where ChromeDriverManager().install() returns
-        THIRD_PARTY_NOTICES.chromedriver instead of chromedriver.exe (it can
-        pick the wrong file out of the extracted Chrome-for-Testing bundle).
-        Shared by any scraper that needs Selenium (e.g. GST, FSSAI).
+        THIRD_PARTY_NOTICES.chromedriver instead of chromedriver.exe.
         """
-        from webdriver_manager.chrome import ChromeDriverManager
-
-        path = ChromeDriverManager().install()
-        if os.path.basename(path) != "chromedriver.exe":
-            fixed = os.path.join(os.path.dirname(path), "chromedriver.exe")
-            if os.path.exists(fixed):
-                return fixed
-        return path
+        try:
+            from webdriver_manager.chrome import ChromeDriverManager
+            path = ChromeDriverManager().install()
+            if os.path.basename(path) != "chromedriver.exe":
+                fixed = os.path.join(os.path.dirname(path), "chromedriver.exe")
+                if os.path.exists(fixed):
+                    return fixed
+            return path
+        except Exception:
+            return "chromedriver"
 
     def fetch_pdf(self, url: str) -> ExtractionResult:
         """

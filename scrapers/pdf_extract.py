@@ -121,12 +121,12 @@ def score(text: str) -> tuple[str, int, str]:
 
 def _extract_pymupdf(data: bytes) -> Optional[str]:
     try:
-        import fitz  # PyMuPDF
+        import pymupdf
     except ImportError:
         return None
 
     try:
-        with fitz.open(stream=data, filetype="pdf") as doc:
+        with pymupdf.open(stream=data, filetype="pdf") as doc:
             pages = [doc[i].get_text() for i in range(min(len(doc), MAX_PAGES))]
         return " ".join(pages)
     except Exception as e:
@@ -156,7 +156,7 @@ def _extract_ocr(data: bytes) -> Optional[str]:
     dependency list — one less system binary to install on Windows.
     """
     try:
-        import fitz
+        import pymupdf
         import pytesseract
         from PIL import Image
     except ImportError:
@@ -165,9 +165,9 @@ def _extract_ocr(data: bytes) -> Optional[str]:
     try:
         out = []
         zoom = OCR_DPI / 72.0  # PDF user-space is 72 dpi
-        with fitz.open(stream=data, filetype="pdf") as doc:
+        with pymupdf.open(stream=data, filetype="pdf") as doc:
             for i in range(min(len(doc), MAX_OCR_PAGES)):
-                pix = doc[i].get_pixmap(matrix=fitz.Matrix(zoom, zoom))
+                pix = doc[i].get_pixmap(matrix=pymupdf.Matrix(zoom, zoom))
                 img = Image.open(io.BytesIO(pix.tobytes("png")))
                 out.append(pytesseract.image_to_string(img, lang=OCR_LANGS))
         return " ".join(out)
@@ -222,7 +222,7 @@ def available_tiers() -> dict:
     """Which tiers can actually run right now. Useful for diagnostics."""
     status = {}
     try:
-        import fitz  # noqa: F401
+        import pymupdf  # noqa: F401
         status["pymupdf"] = True
     except ImportError:
         status["pymupdf"] = False
