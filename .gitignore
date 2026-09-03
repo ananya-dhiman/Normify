@@ -13,12 +13,15 @@ env/
 venv/
 ENV/
 
+.venv312/
+
 # Local Tesseract language data (see scrapers/pdf_extract.py OCR tier) —
 # machine-specific workaround for installs without admin rights to write
 # into Program Files\Tesseract-OCR\tessdata directly.
 .tessdata/
 
 # Models and Results (Hugging Face)
+backend/pipeline/models/
 backend/pipeline/bert_model/
 backend/pipeline/results/
 backend/pipeline/logs/

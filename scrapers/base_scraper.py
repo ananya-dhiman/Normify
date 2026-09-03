@@ -22,6 +22,7 @@ from typing import Optional
 
 from scrapers import pdf_extract, relevance
 from scrapers.pdf_extract import ExtractionResult
+from scrapers.pdf_store import PDFStore
 
 
 @dataclass
@@ -201,15 +202,41 @@ class BaseScraper(ABC):
         except Exception:
             return "chromedriver"
 
+    # Shared PDF store instance — one manifest across all scraper instances
+    _pdf_store: Optional[PDFStore] = None
+
+    @classmethod
+    def _get_store(cls) -> PDFStore:
+        if cls._pdf_store is None:
+            cls._pdf_store = PDFStore()
+        return cls._pdf_store
+
     def fetch_pdf(self, url: str) -> ExtractionResult:
         """
         Download a PDF and extract its text via the tiered cascade
         (PyMuPDF → pdfplumber → OCR). See scrapers/pdf_extract.py.
 
+        Before downloading, checks the PDF manifest (data/pdfs/manifest.json)
+        to see if this URL was already fetched on a previous run. If so, the
+        saved file is loaded from disk and the HTTP request is skipped.
+
+        New downloads are saved to data/pdfs/<stem>__<YYYYMMDD_HHMMSS>.pdf
+        and recorded in the manifest for future deduplication.
+
         Returns an ExtractionResult carrying the text plus how it was
-        obtained and how good it is. The PDF is downloaded once and the
-        same bytes are handed to every tier.
+        obtained and how good it is. The PDF bytes (from disk or network)
+        are handed to every extraction tier.
         """
+        store = self._get_store()
+
+        # ── Dedup check: already have this PDF on disk? ─────────────────────
+        if store.already_downloaded(url):
+            cached_path = store.get_path(url)
+            print(f"[{self.__class__.__name__}] PDF cache hit — loading from disk: {cached_path.name}")
+            body = cached_path.read_bytes()
+            return pdf_extract.extract(body, label=self.__class__.__name__)
+
+        # ── Fresh download ──────────────────────────────────────────────────
         resp = self.safe_get(url)
         if not resp:
             return ExtractionResult("", "none", "failed", 0, "download failed")
@@ -225,6 +252,13 @@ class BaseScraper(ABC):
                 "", "none", "failed", 0,
                 f"not a PDF (server sent {ctype}, {len(body)} bytes)",
             )
+
+        # ── Save timestamped copy to disk ───────────────────────────────────
+        try:
+            saved = store.save(url, body)
+            print(f"[{self.__class__.__name__}] PDF saved: {saved.name}")
+        except Exception as e:
+            print(f"[{self.__class__.__name__}] Warning: could not save PDF to store: {e}")
 
         return pdf_extract.extract(body, label=self.__class__.__name__)
 

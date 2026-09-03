@@ -1,0 +1,31 @@
+{
+  "generated_at": "2026-09-03T17:31:51.370461+00:00",
+  "input_file": "C:\\CODES\\codes\\Normify\\backend\\pipeline\\training_data.json",
+  "output_file": "C:\\CODES\\codes\\Normify\\backend\\pipeline\\training_data_clean.json",
+  "config": {
+    "min_words": 20,
+    "max_words": 500
+  },
+  "stats": {
+    "input_count": 23433,
+    "dropped_invalid_label": 0,
+    "dropped_unicode_junk": 10,
+    "dropped_too_short": 2086,
+    "dropped_exact_duplicate": 11042,
+    "transformed_prefix_stripped": 13999,
+    "transformed_suffix_stripped": 0,
+    "transformed_truncated": 0,
+    "output_count": 10295
+  },
+  "label_distribution": {
+    "environmental": 2568,
+    "cybersecurity": 562,
+    "labour_law": 580,
+    "corporate_governance": 2047,
+    "tax_compliance": 3047,
+    "anti_corruption": 553,
+    "data_privacy": 633,
+    "financial_reporting": 305
+  },
+  "imbalance_ratio": 9.99
+}

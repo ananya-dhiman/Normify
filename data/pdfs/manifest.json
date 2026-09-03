@@ -1,0 +1,44 @@
+{
+  "https://www.mca.gov.in/content/mca/global/en/acts-rules/ebooks/Companies-Act-2013-Bare-Law.pdf": {
+    "filename": "Companies-Act-2013-Bare-Law__20260903_170013.pdf",
+    "downloaded_at": "2026-09-03T17:00:13.451727+00:00",
+    "sha256": "325a7d09574541cd2cd48f558c42d8a8f9109830a271007c46196caa6675a832",
+    "size_bytes": 1995201
+  },
+  "https://fssai.gov.in/docs/food-law/act-2006/Food_Safety_and_Standards_Act_2006.pdf": {
+    "filename": "FSSAI-Act-2006-Bare-Law__20260903_170013.pdf",
+    "downloaded_at": "2026-09-03T17:00:13.455728+00:00",
+    "sha256": "4af5224f4a0e8e506919ea1659d5066e6fc0bc3372859ca4eda60442f3be0e6a",
+    "size_bytes": 329484
+  },
+  "https://fssai.gov.in/upload/uploadfiles/files/Compendium_Food_Additives_Regulations_12_07_2021.pdf": {
+    "filename": "FSSAI-Food-Additives-Regulations__20260903_170013.pdf",
+    "downloaded_at": "2026-09-03T17:00:13.462720+00:00",
+    "sha256": "bd31da71e3a3ea438d53e095187b72c337d89a0089bcfcc862ce252979e94f63",
+    "size_bytes": 768904
+  },
+  "https://fssai.gov.in/upload/uploadfiles/files/Compendium_Licensing_Registration_Regulations_09_08_2023.pdf": {
+    "filename": "FSSAI-Licensing-Regulations-Compendium__20260903_170013.pdf",
+    "downloaded_at": "2026-09-03T17:00:13.470748+00:00",
+    "sha256": "041ef7e7d3a4b6d11c084182217e0d7d9d73488490b6ff1484a4a41a5d906fd8",
+    "size_bytes": 1255307
+  },
+  "https://fssai.gov.in/upload/uploadfiles/files/Licensing_Registration_Regulations_2011.pdf": {
+    "filename": "FSSAI-Licensing-Regulations__20260903_170013.pdf",
+    "downloaded_at": "2026-09-03T17:00:13.472742+00:00",
+    "sha256": "d8d11c6b79f9f0453b43f86b833b0dd9240adeeea7e3a4b22114b47e2d116612",
+    "size_bytes": 174029
+  },
+  "https://fssai.gov.in/upload/uploadfiles/files/Prohibition_of_certain_products_regulation.pdf": {
+    "filename": "FSSAI-Prohibition-Regulations__20260903_170013.pdf",
+    "downloaded_at": "2026-09-03T17:00:13.473733+00:00",
+    "sha256": "70795a575ee7d1ea41bad0c3d7b387d2629baa83c04d4d61c55cfbbc8fb94c19",
+    "size_bytes": 33973
+  },
+  "https://idtc.icai.org/download/GST-Acts-and-Rules-Bare-Law-11-04-2025_2.pdf": {
+    "filename": "GST-Acts-and-Rules-Bare-Law-11-04-2025_2__20260903_170013.pdf",
+    "downloaded_at": "2026-09-03T17:00:13.507253+00:00",
+    "sha256": "eb081ae8795bb6b2e572a1ae2af9563292389f42195f8b3c7c46897cc001c505",
+    "size_bytes": 5027589
+  }
+}
