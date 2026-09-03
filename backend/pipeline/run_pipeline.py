@@ -18,6 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from pipeline.bert_classifier import classify, train as train_model, MODEL_DIR
+from pipeline.obligation_classifier import classify as classify_obligation, train as train_obligation_model, MODEL_DIR as OBLIGATION_MODEL_DIR
 from pipeline.deduplicator import Deduplicator
 from pipeline.summariser import summarise
 from pipeline.urgency import score_urgency
@@ -32,6 +33,12 @@ def run():
         train_model(epochs=2, verbose=True)
     else:
         print(f"[INFO] Loaded pre-trained DistilBERT model from: {MODEL_DIR}")
+
+    if not OBLIGATION_MODEL_DIR.exists():
+        print("[INFO] No trained obligation model found — training now (this may take a while)...")
+        train_obligation_model(epochs=2, verbose=True)
+    else:
+        print(f"[INFO] Loaded pre-trained obligation model from: {OBLIGATION_MODEL_DIR}")
 
     with open(DUMMY_DATA, encoding="utf-8") as f:
         policies = json.load(f)
@@ -62,7 +69,12 @@ def run():
         # 3. Urgency
         urgency_label, urgency_score = score_urgency(body)
 
-        # 4. Summary
+        # 4. Obligation (does this create a compliance duty?)
+        obl = classify_obligation(body)
+        obligation_label = obl.label if obl else "unknown"
+        obligation_confidence = obl.confidence if obl else 0.0
+
+        # 5. Summary
         summary = summarise(body, use_llm=True, max_tokens=150)
 
         result = {
@@ -75,16 +87,19 @@ def run():
             "matched_keywords": keywords,
             "urgency": urgency_label,
             "urgency_score": urgency_score,
+            "obligation": obligation_label,
+            "obligation_confidence": obligation_confidence,
             "summary": summary,
         }
         results.append(result)
 
         urgency_emoji = {"critical": "CRITICAL", "high": "HIGH", "medium": "MEDIUM", "low": "LOW"}.get(urgency_label, "NONE")
         print(f"[OK] {title[:55]:<55}")
-        print(f"       portal   : {policy['portal']}")
-        print(f"       category : {category_label} (conf={confidence:.2f})")
-        print(f"       urgency  : {urgency_emoji} ({urgency_score})")
-        print(f"       summary  : {summary[:120]}...")
+        print(f"       portal     : {policy['portal']}")
+        print(f"       category   : {category_label} (conf={confidence:.2f})")
+        print(f"       urgency    : {urgency_emoji} ({urgency_score})")
+        print(f"       obligation : {obligation_label} (conf={obligation_confidence:.2f})")
+        print(f"       summary    : {summary[:120]}...")
         print()
 
     print(f"{'='*80}")

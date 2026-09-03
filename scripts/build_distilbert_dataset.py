@@ -1,11 +1,12 @@
 """
 build_distilbert_dataset.py — Synthesize DistilBERT training dataset from Bare Laws & Scrapes.
 
-Processes all statutory Bare Laws (GST, MCA, FSSAI) and live scraper datasets:
-  1. data/gst_bare_law.json (233k words) -> tax_compliance
-  2. data/mca_bare_law.json (167k words) -> corporate_governance / financial_reporting
-  3. data/fssai_bare_law.json (188k words) -> environmental / health & safety compliance
-  4. data/*.json scrape dumps (FSSAI, GST, MCA live advisories & circulars)
+Processes all statutory Bare Laws (GST, MCA, FSSAI) and live scraper datasets,
+each merged into one consolidated file per regulator under data/:
+  1. data/Data_GST.json["bare_law"] (233k words) -> tax_compliance
+  2. data/Data_MCA.json["bare_law"] (167k words) -> corporate_governance / financial_reporting
+  3. data/Data_Fssai.json["bare_law"] (188k words) -> environmental / health & safety compliance
+  4. Data_*.json["scraped"] (FSSAI, GST, MCA live advisories & circulars)
 
 Chunks text into paragraph/clause units (50-250 words) suitable for DistilBERT's
 512-token context window and writes to backend/pipeline/training_data.json.
@@ -42,13 +43,13 @@ def chunk_text(text: str, target_words: int = 120, overlap_words: int = 20) -> l
 
 def process_gst() -> list[dict]:
     """Generate tax_compliance training samples from GST Bare Law."""
-    gst_path = DATA_DIR / "gst_bare_law.json"
+    gst_path = DATA_DIR / "Data_GST.json"
     if not gst_path.exists():
         return []
 
     samples = []
     with open(gst_path, encoding="utf-8") as f:
-        data = json.load(f)
+        data = json.load(f).get("bare_law", {})
 
     for page in data.get("pages", []):
         text = page.get("text", "")
@@ -66,13 +67,13 @@ def process_gst() -> list[dict]:
 
 def process_mca() -> list[dict]:
     """Generate corporate_governance & financial_reporting samples from MCA."""
-    mca_path = DATA_DIR / "mca_bare_law.json"
+    mca_path = DATA_DIR / "Data_MCA.json"
     if not mca_path.exists():
         return []
 
     samples = []
     with open(mca_path, encoding="utf-8") as f:
-        data = json.load(f)
+        data = json.load(f).get("bare_law", {})
 
     fin_keywords = re.compile(r"\b(financial statement|balance sheet|profit and loss|auditor|audit|accounts|dividend|books of account)\b", re.IGNORECASE)
 
@@ -93,13 +94,13 @@ def process_mca() -> list[dict]:
 
 def process_fssai() -> list[dict]:
     """Generate environmental / food safety samples from FSSAI."""
-    fssai_path = DATA_DIR / "fssai_bare_law.json"
+    fssai_path = DATA_DIR / "Data_Fssai.json"
     if not fssai_path.exists():
         return []
 
     samples = []
     with open(fssai_path, encoding="utf-8") as f:
-        data = json.load(f)
+        data = json.load(f).get("bare_law", {})
 
     for comp in data.get("compendiums", []):
         for page in comp.get("pages", []):

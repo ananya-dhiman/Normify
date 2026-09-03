@@ -27,6 +27,8 @@ class Policy(Base):
     summary = Column(Text, nullable=True)              # LLM-generated summary
     urgency = Column(Enum(UrgencyLevel), default=UrgencyLevel.LOW)
     urgency_score = Column(Float, default=0.0)
+    obligation = Column(String(32), nullable=True)     # "obligation" | "informational"
+    obligation_confidence = Column(Float, nullable=True)
     raw_text = Column(Text, nullable=True)
     published_at = Column(DateTime, nullable=True)
     scraped_at = Column(DateTime, default=datetime.utcnow)

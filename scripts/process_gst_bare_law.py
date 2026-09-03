@@ -22,7 +22,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from scrapers import pdf_extract
 from api.storage import save_results
 
-PDF_PATH = PROJECT_ROOT / "data" / "GST-Acts-and-Rules-Bare-Law-11-04-2025_2.pdf"
+PDF_PATH = PROJECT_ROOT / "data" / "pdfs" / "GST-Acts-and-Rules-Bare-Law-11-04-2025_2.pdf"
 OUT_PATH = PROJECT_ROOT / "data" / "gst_bare_law.json"
 
 

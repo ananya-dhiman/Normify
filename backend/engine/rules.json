@@ -130,6 +130,44 @@
             ]
         }
     ],
+    "obligation_signals": {
+        "definitional": [
+            "shall mean",
+            "shall include",
+            "shall be deemed",
+            "shall be construed",
+            "means and includes",
+            "for the purposes of",
+            "in this act",
+            "in this section",
+            "in this chapter",
+            "explanation.",
+            "interpretation",
+            "definitions"
+        ],
+        "obligation": [
+            "shall not",
+            "shall be liable",
+            "shall be punishable",
+            "shall obtain",
+            "shall register",
+            "shall pay",
+            "shall file",
+            "shall furnish",
+            "shall maintain",
+            "shall submit",
+            "shall ensure",
+            "shall be responsible",
+            "no person shall",
+            "required to",
+            "mandatory",
+            "must",
+            "liable to",
+            "punishable with",
+            "penalty",
+            "shall"
+        ]
+    },
     "urgency_signals": {
         "critical": [
             "immediate effect",

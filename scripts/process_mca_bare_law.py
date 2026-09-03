@@ -24,7 +24,7 @@ from scrapers import pdf_extract
 from api.storage import save_results
 
 MCA_PDF_URL = "https://web.archive.org/web/20240101000000if_/https://www.mca.gov.in/Ministry/pdf/CompaniesAct2013.pdf"
-LOCAL_PDF_PATH = PROJECT_ROOT / "data" / "Companies-Act-2013-Bare-Law.pdf"
+LOCAL_PDF_PATH = PROJECT_ROOT / "data" / "pdfs" / "Companies-Act-2013-Bare-Law.pdf"
 OUT_PATH = PROJECT_ROOT / "data" / "mca_bare_law.json"
 
 

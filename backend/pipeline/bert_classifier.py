@@ -128,7 +128,6 @@ def train(epochs: int = 3, batch_size: int = 8, verbose: bool = True):
         per_device_eval_batch_size=batch_size,
         warmup_steps=100,
         weight_decay=0.1,           # Strong regularization
-        logging_dir=str(_BASE / "logs"),
         logging_steps=10,
         eval_strategy="epoch",
         save_strategy="epoch",

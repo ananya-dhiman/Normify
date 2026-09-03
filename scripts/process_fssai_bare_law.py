@@ -71,7 +71,7 @@ def download_and_extract_pdf(item: dict) -> dict:
     """Download compendium PDF (with local cache) and extract all page text."""
     import pymupdf
 
-    local_path = PROJECT_ROOT / "data" / item["filename"]
+    local_path = PROJECT_ROOT / "data" / "pdfs" / item["filename"]
     pdf_bytes = None
 
     if local_path.exists() and local_path.stat().st_size > 1000:

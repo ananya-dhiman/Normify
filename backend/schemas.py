@@ -14,6 +14,8 @@ class PolicyOut(BaseModel):
     summary: Optional[str]
     urgency: Optional[str]
     urgency_score: Optional[float]
+    obligation: Optional[str]
+    obligation_confidence: Optional[float]
     published_at: Optional[datetime]
     scraped_at: Optional[datetime]
 

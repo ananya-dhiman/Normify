@@ -23,6 +23,9 @@ backend/pipeline/bert_model/
 backend/pipeline/results/
 backend/pipeline/logs/
 backend/pipeline/tfidf_model.joblib
+backend/pipeline/obligation_model/
+backend/pipeline/obligation_results/
+backend/pipeline/obligation_logs/
 
 # Pipeline Output
 backend/pipeline/pipeline_output.json
