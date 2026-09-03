@@ -22,7 +22,6 @@ ENV/
 
 # Models and Results (Hugging Face)
 backend/pipeline/models/
-backend/pipeline/bert_model/
 backend/pipeline/results/
 backend/pipeline/logs/
 backend/pipeline/tfidf_model.joblib
