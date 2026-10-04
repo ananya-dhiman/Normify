@@ -11,7 +11,7 @@ export default function Navbar() {
           <span className="logo-text">Normify</span>
         </Link>
         <div className="navbar-actions">
-          <Link to="/login" className="btn btn-ghost btn-sm">Login</Link>
+          
           <Link to="/register" className="btn btn-primary btn-sm">Get Started</Link>
         </div>
       </div>

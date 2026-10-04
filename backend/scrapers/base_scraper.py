@@ -35,6 +35,26 @@ class RawUpdate:
     date_str: str = ""
 
 
+# Several Indian government sites (cbic.gov.in among them) serve an
+# incomplete certificate chain: the leaf is valid but the intermediate is
+# missing. A browser papers over this by fetching the missing certificate
+# itself, which is why these sites look fine to a human and fail in Python
+# with "unable to get local issuer certificate".
+#
+# truststore makes Python use the operating system's trust store, which on
+# Windows and macOS does that same fetch. That is the correct fix. The
+# verify=False retry further down is the fallback when truststore is not
+# installed, and it is deliberately a fallback: turning off verification
+# everywhere to accommodate one misconfigured server is how a client stops
+# noticing a real interception.
+try:
+    import truststore as _truststore
+    _truststore.inject_into_ssl()
+    TRUSTSTORE_ACTIVE = True
+except Exception:
+    TRUSTSTORE_ACTIVE = False
+
+
 class BaseScraper(ABC):
     """
     Abstract base class for all Normify portal scrapers.
@@ -138,8 +158,16 @@ class BaseScraper(ABC):
         if not resp:
             return ""
 
-        content_type = resp.headers.get("Content-Type", "")
-        if "pdf" not in content_type.lower() and not url.lower().endswith(".pdf"):
+        # Judge the bytes, not the URL and not the declared type. Portals
+        # serve PDFs as application/octet-stream, append query tokens that
+        # break a suffix test (FSSAI's ?csrt=), and occasionally return an
+        # HTML error page with a 200 and a PDF content type. The magic
+        # number is the only one of the three that cannot lie.
+        if resp.content[:5] != b"%PDF-":
+            content_type = resp.headers.get("Content-Type", "")
+            print(f"[{self.__class__.__name__}] not a PDF "
+                  f"({content_type or 'no content-type'}, "
+                  f"{len(resp.content):,} bytes): {url[:90]}")
             return ""
 
         try:

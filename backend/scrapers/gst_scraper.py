@@ -31,7 +31,7 @@ class GSTScraper(BaseScraper):
 
     def scrape(self) -> list[RawUpdate]:
         print(f"[GST] Logic: Selenium Headless Rendering")
-        results = []
+        results = []    
         driver = None
         
         try:

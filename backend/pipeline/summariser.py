@@ -4,14 +4,21 @@ Policy Summariser
 Uses T5 (Text-to-Text Transfer Transformer) for abstractive summarization.
 Stage 02 (Eval 2 — Transformer) as specified in Normify NLP design doc.
 """
-import torch
-from transformers import T5ForConditionalGeneration, T5Tokenizer
+# torch and transformers are imported inside _load_t5(), not here. At module
+# level a missing torch made this whole file unimportable, ingest.py caught
+# the ImportError and silently fell back to taking the first 400 characters
+# of the document, and on a gazette PDF those 400 characters are the
+# masthead. Keeping the heavy imports lazy means the extractive path below
+# stays available on a requirements-lite install.
+from pipeline.extractive import extractive_summary
 
 # Singleton for inference
 _T5_MODEL = None
 _T5_TOKENIZER = None
 
 def _load_t5():
+    from transformers import T5ForConditionalGeneration, T5Tokenizer
+
     global _T5_MODEL, _T5_TOKENIZER
     if _T5_MODEL is None:
         model_name = "t5-small"  # Using t5-small for efficiency
@@ -55,10 +62,8 @@ def summarise(text: str, use_llm: bool = True, max_tokens: int = 150, n_sentence
         try:
             return t5_summarise(text, max_length=max_tokens)
         except Exception as e:
-            print(f"[WARN] T5 Summarisation failed: {e}. Falling back to extractive.")
-            return text[:200] + "..." # Naive fallback
+            print(f"[WARN] T5 summarisation failed: {e}. Using extractive.")
+            # Not text[:200]: on a gazette PDF that is the masthead.
+            return extractive_summary(text, n_sentences=n_sentences)
     
-    # Simple extractive fallback (first N sentences)
-    import re
-    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
-    return " ".join(sentences[:n_sentences])
+    return extractive_summary(text, n_sentences=n_sentences)

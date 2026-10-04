@@ -1,0 +1,52 @@
+# Normify backend, full install including the machine-learning stack.
+#
+# If you only want to run the app, use requirements-lite.txt instead. It is
+# much faster and the app works identically; only summary quality and the
+# transformer classifier differ.
+#
+#   pip install -r requirements.txt
+#
+# Versions are floors rather than exact pins so that pip can pick a release
+# with a prebuilt wheel for your Python version. Hard pins are what caused
+# lxml and pydantic-core to try compiling from source on Python 3.13, which
+# needs Visual C++ Build Tools and the Rust toolchain on Windows.
+#
+# One web framework: FastAPI. Flask and flask-cors were removed when the
+# parallel Flask scraper harness was retired (see _archive/README.md).
+
+# --- Web layer -----------------------------------------------------------
+fastapi>=0.115
+uvicorn[standard]>=0.32
+pydantic[email]>=2.9
+sqlalchemy>=2.0.36
+python-dotenv>=1.0
+httpx>=0.27
+
+# --- Scraping ------------------------------------------------------------
+requests>=2.32
+beautifulsoup4>=4.12
+lxml>=5.3
+pdfplumber>=0.11.4
+selenium>=4.25
+webdriver-manager>=4.0
+
+# --- NLP pipeline --------------------------------------------------------
+# Roughly 2 GB. Torch only gained Python 3.13 support in 2.6, so on 3.13 this
+# block is the most likely thing to fail. If it does, use
+# requirements-lite.txt: the pipeline detects the missing stages, warns, and
+# falls back.
+transformers>=4.45
+torch>=2.6
+sentencepiece>=0.2
+scikit-learn>=1.5.2
+joblib>=1.4
+numpy>=2.1
+
+# --- Scheduler ----------------------------------------------------------
+# Runs the daily crawl with no message broker. See scheduler.py for why this
+# replaced the Celery and Redis setup the technical study describes.
+APScheduler>=3.10
+
+# --- Optional ------------------------------------------------------------
+# Email digests, only if SENDGRID_API_KEY is configured.
+sendgrid>=6.11
