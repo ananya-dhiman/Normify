@@ -238,7 +238,7 @@ licence ON, industry Food & Beverage. 17 of the 27 rules depend on these.
 |---|---|
 | App shows no circulars | Backend running? Then **Check for updates**. |
 | New rows not showing | Restart uvicorn, then **Check for updates**. |
-| No badges on circulars | DB built before the obligation model existed: `del normify.db`, `python ingest.py --seed`, restart uvicorn. |
+| No badges on circulars | Rows stored before the obligation model existed: `python ingest.py --reclassify-all` (re-labels every row, deletes nothing), restart uvicorn, **Check for updates**. |
 | `runner.py` very slow first time | Model loading; ~10 s, then fast. |
 | Scraper returns 0 | `python diagnose_scraper.py <portal>`; fall back to sample rows. |
 | Everything is wrong | `git stash; git checkout feature/transformers-v2-cleanup`, then section 5. |

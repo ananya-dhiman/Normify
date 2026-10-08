@@ -617,7 +617,8 @@ def reclassify_all() -> dict:
             )
 
             for field in ("category", "category_id", "confidence",
-                          "urgency", "urgency_score"):
+                          "urgency", "urgency_score",
+                          "obligation", "obligation_confidence"):
                 if processed.get(field) is not None:
                     setattr(row, field, processed[field])
             if processed.get("matched_keywords"):
