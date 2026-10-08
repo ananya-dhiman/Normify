@@ -1,204 +1,1202 @@
 {
-    "version": "1.0",
-    "categories": [
-        {
-            "id": "data_privacy",
-            "label": "Data Privacy & Protection",
-            "keywords": [
-                "personal data",
-                "GDPR",
-                "DPDP",
-                "data protection",
-                "privacy policy",
-                "data breach",
-                "consent",
-                "data fiduciary",
-                "data principal",
-                "data localisation"
-            ]
-        },
-        {
-            "id": "financial_reporting",
-            "label": "Financial Reporting & Disclosure",
-            "keywords": [
-                "annual report",
-                "balance sheet",
-                "audit",
-                "IFRS",
-                "Ind AS",
-                "quarterly results",
-                "financial statement",
-                "disclosure",
-                "SEBI LODR",
-                "material information"
-            ]
-        },
-        {
-            "id": "environmental",
-            "label": "Environmental Compliance",
-            "keywords": [
-                "ESG",
-                "carbon emission",
-                "pollution",
-                "environmental clearance",
-                "CPCB",
-                "green norms",
-                "sustainability",
-                "climate disclosure",
-                "EIA",
-                "wastewater"
-            ]
-        },
-        {
-            "id": "labour_law",
-            "label": "Labour & Employment Law",
-            "keywords": [
-                "PF",
-                "ESIC",
-                "gratuity",
-                "minimum wages",
-                "labour code",
-                "employee",
-                "contractor",
-                "layoff",
-                "retrenchment",
-                "sexual harassment",
-                "POSH"
-            ]
-        },
-        {
-            "id": "corporate_governance",
-            "label": "Corporate Governance",
-            "keywords": [
-                "board of directors",
-                "independent director",
-                "AGM",
-                "shareholder",
-                "voting rights",
-                "related party",
-                "conflict of interest",
-                "MCA",
-                "Companies Act"
-            ]
-        },
-        {
-            "id": "tax_compliance",
-            "label": "Tax & GST Compliance",
-            "keywords": [
-                "GST",
-                "income tax",
-                "TDS",
-                "advance tax",
-                "GSTR",
-                "tax audit",
-                "transfer pricing",
-                "faceless assessment",
-                "CBDT",
-                "tax notice"
-            ]
-        },
-        {
-            "id": "cybersecurity",
-            "label": "Cybersecurity & IT Compliance",
-            "keywords": [
-                "CERT-In",
-                "cyber incident",
-                "data breach",
-                "IT Act",
-                "vulnerability",
-                "penetration test",
-                "SIEM",
-                "ransomware",
-                "information security",
-                "ISMS"
-            ]
-        },
-        {
-            "id": "anti_corruption",
-            "label": "Anti-Corruption & AML",
-            "keywords": [
-                "PMLA",
-                "KYC",
-                "money laundering",
-                "bribery",
-                "FCPA",
-                "PEP",
-                "suspicious transaction",
-                "AML",
-                "CFT",
-                "beneficial owner"
-            ]
-        }
-    ],
-    "obligation_signals": {
-        "definitional": [
-            "shall mean",
-            "shall include",
-            "shall be deemed",
-            "shall be construed",
-            "means and includes",
-            "for the purposes of",
-            "in this act",
-            "in this section",
-            "in this chapter",
-            "explanation.",
-            "interpretation",
-            "definitions"
-        ],
-        "obligation": [
-            "shall not",
-            "shall be liable",
-            "shall be punishable",
-            "shall obtain",
-            "shall register",
-            "shall pay",
-            "shall file",
-            "shall furnish",
-            "shall maintain",
-            "shall submit",
-            "shall ensure",
-            "shall be responsible",
-            "no person shall",
-            "required to",
-            "mandatory",
-            "must",
-            "liable to",
-            "punishable with",
-            "penalty",
-            "shall"
-        ]
+  "version": "2.0",
+  "vertical": "fmcg_food",
+  "description": "Normify compliance rulebook, narrowed to the FMCG food startup vertical: MCA corporate filings, GST/CBIC indirect tax, and FSSAI food safety. Public data only. Contains no user or company information.",
+  "bracket_scales": {
+    "employee_ranges": {
+      "1–9": [
+        1,
+        9
+      ],
+      "10–19": [
+        10,
+        19
+      ],
+      "20–49": [
+        20,
+        49
+      ],
+      "50–99": [
+        50,
+        99
+      ],
+      "100–499": [
+        100,
+        499
+      ],
+      "500+": [
+        500,
+        null
+      ]
     },
-    "urgency_signals": {
-        "critical": [
-            "immediate effect",
-            "effective immediately",
-            "mandatory within 30 days",
-            "criminal liability",
-            "prosecution",
-            "arrested"
-        ],
-        "high": [
-            "penalty",
-            "fine",
-            "deadline",
-            "compliance by",
-            "non-compliance",
-            "notice period",
-            "mandatory filing"
-        ],
-        "medium": [
-            "advisory",
-            "recommended",
-            "guideline",
-            "should comply",
-            "transition period"
-        ],
-        "low": [
-            "discussion paper",
-            "consultation",
-            "proposed amendment",
-            "public comment",
-            "future notification"
-        ]
+    "turnover_ranges": {
+      "Below ₹20 Lakhs": [
+        0,
+        2000000
+      ],
+      "₹20L – ₹40L": [
+        2000000,
+        4000000
+      ],
+      "₹40L – ₹1.5 Cr": [
+        4000000,
+        15000000
+      ],
+      "₹1.5 Cr – ₹5 Cr": [
+        15000000,
+        50000000
+      ],
+      "₹5 Cr – ₹20 Cr": [
+        50000000,
+        200000000
+      ],
+      "₹20 Cr – ₹100 Cr": [
+        200000000,
+        1000000000
+      ],
+      "Above ₹100 Cr": [
+        1000000000,
+        null
+      ]
     }
+  },
+  "categories": [
+    {
+      "id": "data_privacy",
+      "label": "Data Privacy & Protection",
+      "keywords": [
+        "personal data",
+        "GDPR",
+        "DPDP",
+        "data protection",
+        "privacy policy",
+        "data breach",
+        "consent",
+        "data fiduciary",
+        "data principal",
+        "data localisation"
+      ]
+    },
+    {
+      "id": "financial_reporting",
+      "label": "Financial Reporting & Disclosure",
+      "keywords": [
+        "annual report",
+        "balance sheet",
+        "audit",
+        "IFRS",
+        "Ind AS",
+        "quarterly results",
+        "financial statement",
+        "disclosure",
+        "SEBI LODR",
+        "material information"
+      ]
+    },
+    {
+      "id": "environmental",
+      "label": "Environmental Compliance",
+      "keywords": [
+        "ESG",
+        "carbon emission",
+        "pollution",
+        "environmental clearance",
+        "CPCB",
+        "green norms",
+        "sustainability",
+        "climate disclosure",
+        "EIA",
+        "wastewater"
+      ]
+    },
+    {
+      "id": "labour_law",
+      "label": "Labour & Employment Law",
+      "keywords": [
+        "PF",
+        "ESIC",
+        "gratuity",
+        "minimum wages",
+        "labour code",
+        "employee",
+        "contractor",
+        "layoff",
+        "retrenchment",
+        "sexual harassment",
+        "POSH"
+      ]
+    },
+    {
+      "id": "corporate_governance",
+      "label": "Corporate Governance",
+      "keywords": [
+        "board of directors",
+        "independent director",
+        "AGM",
+        "shareholder",
+        "voting rights",
+        "related party",
+        "conflict of interest",
+        "MCA",
+        "Companies Act",
+        "DIR-3",
+        "DIN",
+        "director identification number",
+        "annual return",
+        "MGT-7",
+        "designated partner",
+        "ROC",
+        "Registrar of Companies"
+      ]
+    },
+    {
+      "id": "tax_compliance",
+      "label": "Tax & GST Compliance",
+      "keywords": [
+        "GST",
+        "income tax",
+        "TDS",
+        "advance tax",
+        "GSTR",
+        "tax audit",
+        "transfer pricing",
+        "faceless assessment",
+        "CBDT",
+        "tax notice"
+      ]
+    },
+    {
+      "id": "cybersecurity",
+      "label": "Cybersecurity & IT Compliance",
+      "keywords": [
+        "CERT-In",
+        "cyber incident",
+        "data breach",
+        "IT Act",
+        "vulnerability",
+        "penetration test",
+        "SIEM",
+        "ransomware",
+        "information security",
+        "ISMS"
+      ]
+    },
+    {
+      "id": "anti_corruption",
+      "label": "Anti-Corruption & AML",
+      "keywords": [
+        "PMLA",
+        "money laundering",
+        "bribery",
+        "FCPA",
+        "PEP",
+        "suspicious transaction",
+        "AML",
+        "CFT",
+        "beneficial owner",
+        "customer due diligence",
+        "KYC norms"
+      ]
+    },
+    {
+      "id": "food_safety",
+      "label": "Food Safety & Standards (FSSAI)",
+      "keywords": [
+        "FSSAI",
+        "food safety",
+        "food standards",
+        "labelling",
+        "food licence",
+        "food license",
+        "food additive",
+        "shelf life",
+        "food recall",
+        "hygiene",
+        "FoSTaC",
+        "food business operator",
+        "FBO",
+        "NABL",
+        "accredited laboratory",
+        "food analyst",
+        "referral laboratory",
+        "Food Safety Officer",
+        "pre-packaged and labelled"
+      ]
+    }
+  ],
+  "urgency_signals": {
+    "critical": [
+      "with immediate effect",
+      "immediate effect",
+      "effective immediately",
+      "comes into force at once",
+      "prosecution",
+      "criminal liability",
+      "imprisonment",
+      "cognizable offence",
+      "licence shall be cancelled",
+      "licence shall be suspended",
+      "registration shall be cancelled",
+      "shall be deemed misbranded",
+      "unsafe food",
+      "recall forthwith",
+      "shall stand deactivated",
+      "deemed to be void",
+      "seizure",
+      "detention of goods"
+    ],
+    "high": [
+      "not later than",
+      "last date",
+      "due date",
+      "on or before",
+      "shall be furnished by",
+      "shall file",
+      "shall furnish",
+      "mandatory",
+      "penalty",
+      "late fee",
+      "additional fee",
+      "fine of",
+      "interest at",
+      "interest under section",
+      "non-compliance",
+      "shall not be entitled",
+      "input tax credit shall not",
+      "shall not be treated as",
+      "deadline",
+      "extension of due date",
+      "compliance by",
+      "for each day of delay",
+      "per day of default",
+      "rupees for each day",
+      "shall come into force with effect from",
+      "improvement notice"
+    ],
+    "medium": [
+      "advisory",
+      "advised to",
+      "are requested to",
+      "recommended",
+      "guideline",
+      "clarification",
+      "clarified that",
+      "revised",
+      "amendment",
+      "amended",
+      "shall review",
+      "transition period",
+      "exhaust existing",
+      "bring labels into conformity",
+      "reminded that",
+      "is hereby notified",
+      "shall maintain",
+      "shall ensure"
+    ],
+    "low": [
+      "consultation paper",
+      "draft amendment",
+      "proposed amendment",
+      "invites comments",
+      "comments may be submitted",
+      "discussion paper",
+      "public comment",
+      "for information",
+      "frequently asked questions",
+      "does not impose any obligation",
+      "does not create a new obligation",
+      "will be issued separately",
+      "at this stage"
+    ]
+  },
+  "rules": [
+    {
+      "id": "mca_inc20a",
+      "title": "File INC-20A declaration of commencement of business",
+      "category": "corporate_governance",
+      "source_body": "MCA",
+      "citation": "Section 10A, Companies Act 2013",
+      "form": "INC-20A",
+      "keywords": [
+        "INC-20A",
+        "commencement of business",
+        "declaration of commencement"
+      ],
+      "applies_to": [
+        "Private Limited (Pvt Ltd)",
+        "One Person Company (OPC)"
+      ],
+      "conditions": {
+        "max_years_since_incorporation": 2
+      },
+      "urgency": "high",
+      "recurrence": "one_time",
+      "due": {
+        "type": "days_from_incorporation",
+        "days": 180
+      },
+      "action": "File form INC-20A with the ROC declaring that the subscribers have paid the subscription money. The company cannot legally borrow or begin operations until this is filed.",
+      "penalty": "Rs 50,000 on the company and Rs 1,000 per day of default on every officer, up to Rs 1,00,000.",
+      "notes": "Due within 180 days of incorporation. Surfaced for up to two years because an unfiled INC-20A remains an open default, not a lapsed one."
+    },
+    {
+      "id": "mca_dir3_kyc",
+      "title": "Complete DIR-3 KYC for every director holding a DIN",
+      "category": "corporate_governance",
+      "source_body": "MCA",
+      "citation": "Rule 12A, Companies (Appointment and Qualification of Directors) Rules 2014",
+      "form": "DIR-3 KYC",
+      "keywords": [
+        "DIR-3",
+        "DIR-3 KYC",
+        "director KYC",
+        "DIN",
+        "KYC of directors"
+      ],
+      "applies_to": [
+        "Private Limited (Pvt Ltd)",
+        "One Person Company (OPC)",
+        "Limited Liability Partnership (LLP)"
+      ],
+      "conditions": {},
+      "urgency": "high",
+      "recurrence": "annual",
+      "due": {
+        "type": "fixed_annual",
+        "month": 9,
+        "day": 30
+      },
+      "action": "Submit DIR-3 KYC (or DIR-3 KYC-WEB if previously filed) for each director or designated partner holding a DIN.",
+      "penalty": "DIN is deactivated and a Rs 5,000 reactivation fee applies per director."
+    },
+    {
+      "id": "mca_aoc4",
+      "title": "File AOC-4 audited financial statements",
+      "category": "financial_reporting",
+      "source_body": "MCA",
+      "citation": "Section 137, Companies Act 2013",
+      "form": "AOC-4",
+      "keywords": [
+        "AOC-4",
+        "financial statement",
+        "annual accounts",
+        "balance sheet filing"
+      ],
+      "applies_to": [
+        "Private Limited (Pvt Ltd)",
+        "One Person Company (OPC)"
+      ],
+      "conditions": {},
+      "urgency": "medium",
+      "recurrence": "annual",
+      "due": {
+        "type": "days_from_agm",
+        "days": 30,
+        "default_month": 10,
+        "default_day": 30
+      },
+      "action": "File the audited balance sheet, profit and loss account and board report in form AOC-4 within 30 days of the AGM.",
+      "penalty": "Rs 100 per day of delay, with no upper ceiling."
+    },
+    {
+      "id": "mca_mgt7",
+      "title": "File MGT-7 annual return",
+      "category": "corporate_governance",
+      "source_body": "MCA",
+      "citation": "Section 92, Companies Act 2013",
+      "form": "MGT-7",
+      "keywords": [
+        "MGT-7",
+        "annual return",
+        "shareholding pattern"
+      ],
+      "applies_to": [
+        "Private Limited (Pvt Ltd)"
+      ],
+      "conditions": {},
+      "urgency": "medium",
+      "recurrence": "annual",
+      "due": {
+        "type": "days_from_agm",
+        "days": 60,
+        "default_month": 11,
+        "default_day": 29
+      },
+      "action": "File the annual return in MGT-7 covering shareholding, directors and changes in management during the financial year.",
+      "penalty": "Rs 100 per day of delay on the company and on every officer in default."
+    },
+    {
+      "id": "mca_mgt7a",
+      "title": "File MGT-7A abridged annual return",
+      "category": "corporate_governance",
+      "source_body": "MCA",
+      "citation": "Section 92, Companies Act 2013 read with Rule 11(1)",
+      "form": "MGT-7A",
+      "keywords": [
+        "MGT-7A",
+        "abridged annual return"
+      ],
+      "applies_to": [
+        "One Person Company (OPC)"
+      ],
+      "conditions": {},
+      "urgency": "medium",
+      "recurrence": "annual",
+      "due": {
+        "type": "days_from_agm",
+        "days": 60,
+        "default_month": 11,
+        "default_day": 29
+      },
+      "action": "One Person Companies file the abridged annual return in MGT-7A instead of MGT-7.",
+      "penalty": "Rs 100 per day of delay."
+    },
+    {
+      "id": "mca_adt1",
+      "title": "File ADT-1 for auditor appointment",
+      "category": "financial_reporting",
+      "source_body": "MCA",
+      "citation": "Section 139, Companies Act 2013",
+      "form": "ADT-1",
+      "keywords": [
+        "ADT-1",
+        "auditor appointment",
+        "statutory auditor"
+      ],
+      "applies_to": [
+        "Private Limited (Pvt Ltd)",
+        "One Person Company (OPC)"
+      ],
+      "conditions": {},
+      "urgency": "low",
+      "recurrence": "annual",
+      "due": {
+        "type": "days_from_agm",
+        "days": 15,
+        "default_month": 10,
+        "default_day": 15
+      },
+      "action": "Intimate the ROC of the statutory auditor's appointment or reappointment in form ADT-1 within 15 days of the AGM.",
+      "penalty": "Escalating additional fees from 2x to 12x the normal filing fee."
+    },
+    {
+      "id": "mca_dpt3",
+      "title": "File DPT-3 return of deposits",
+      "category": "financial_reporting",
+      "source_body": "MCA",
+      "citation": "Rule 16, Companies (Acceptance of Deposits) Rules 2014",
+      "form": "DPT-3",
+      "keywords": [
+        "DPT-3",
+        "return of deposits",
+        "exempted deposits"
+      ],
+      "applies_to": [
+        "Private Limited (Pvt Ltd)",
+        "One Person Company (OPC)"
+      ],
+      "conditions": {},
+      "urgency": "low",
+      "recurrence": "annual",
+      "due": {
+        "type": "fixed_annual",
+        "month": 6,
+        "day": 30
+      },
+      "action": "File DPT-3 reporting outstanding receipts of money that are not treated as deposits, including director and shareholder loans.",
+      "penalty": "Rs 5,000 plus Rs 500 per day of continuing default."
+    },
+    {
+      "id": "mca_msme1",
+      "title": "File MSME-1 half-yearly return of dues to MSME suppliers",
+      "category": "financial_reporting",
+      "source_body": "MCA",
+      "citation": "Section 405, Companies Act 2013 and MSME Development Act 2006",
+      "form": "MSME-1",
+      "keywords": [
+        "MSME-1",
+        "MSME dues",
+        "micro small enterprise payment",
+        "delayed payment to MSME"
+      ],
+      "applies_to": [
+        "Private Limited (Pvt Ltd)",
+        "One Person Company (OPC)"
+      ],
+      "conditions": {},
+      "urgency": "medium",
+      "recurrence": "half_yearly",
+      "due": {
+        "type": "half_yearly",
+        "dates": [
+          [
+            4,
+            30
+          ],
+          [
+            10,
+            31
+          ]
+        ]
+      },
+      "action": "Report all amounts outstanding to MSME-registered suppliers for more than 45 days. Food businesses sourcing from small farms, mills and packaging vendors are routinely caught by this.",
+      "penalty": "Penalty under Section 405(4) on the company and on officers in default."
+    },
+    {
+      "id": "mca_llp_form11",
+      "title": "File LLP Form 11 annual return",
+      "category": "corporate_governance",
+      "source_body": "MCA",
+      "citation": "Section 35, LLP Act 2008",
+      "form": "Form 11",
+      "keywords": [
+        "Form 11",
+        "LLP annual return",
+        "LLP filing"
+      ],
+      "applies_to": [
+        "Limited Liability Partnership (LLP)"
+      ],
+      "conditions": {},
+      "urgency": "medium",
+      "recurrence": "annual",
+      "due": {
+        "type": "fixed_annual",
+        "month": 5,
+        "day": 30
+      },
+      "action": "File the LLP annual return in Form 11 within 60 days of the close of the financial year.",
+      "penalty": "Rs 100 per day of delay, with no ceiling."
+    },
+    {
+      "id": "mca_llp_form8",
+      "title": "File LLP Form 8 statement of account and solvency",
+      "category": "financial_reporting",
+      "source_body": "MCA",
+      "citation": "Section 34, LLP Act 2008",
+      "form": "Form 8",
+      "keywords": [
+        "Form 8",
+        "statement of account and solvency",
+        "LLP solvency"
+      ],
+      "applies_to": [
+        "Limited Liability Partnership (LLP)"
+      ],
+      "conditions": {},
+      "urgency": "medium",
+      "recurrence": "annual",
+      "due": {
+        "type": "fixed_annual",
+        "month": 10,
+        "day": 30
+      },
+      "action": "File the statement of account and solvency in Form 8 within 30 days of six months from the close of the financial year.",
+      "penalty": "Rs 100 per day of delay, with no ceiling."
+    },
+    {
+      "id": "gst_gstr1",
+      "title": "File GSTR-1 statement of outward supplies",
+      "category": "tax_compliance",
+      "source_body": "CBIC",
+      "citation": "Section 37, CGST Act 2017",
+      "form": "GSTR-1",
+      "keywords": [
+        "GSTR-1",
+        "outward supplies",
+        "GSTR1"
+      ],
+      "applies_to": [
+        "all"
+      ],
+      "conditions": {
+        "has_gst": true,
+        "turnover_min_inr": 50000000
+      },
+      "urgency": "high",
+      "recurrence": "monthly",
+      "due": {
+        "type": "monthly_day",
+        "day": 11
+      },
+      "action": "File the statement of outward supplies for the preceding month by the 11th. Invoice-level detail is required.",
+      "penalty": "Rs 50 per day of delay, capped at 0.25 percent of turnover.",
+      "notes": "Businesses under the QRMP scheme file quarterly instead; see gst_qrmp.",
+      "training_phrases": [
+        "Extension of the time limit for furnishing the details of outward supplies in FORM GSTR-1",
+        "Seeks to notify the due date for furnishing the statement of outward supplies by registered persons"
+      ]
+    },
+    {
+      "id": "gst_gstr3b",
+      "title": "File GSTR-3B summary return and pay tax",
+      "category": "tax_compliance",
+      "source_body": "CBIC",
+      "citation": "Section 39, CGST Act 2017 and Rule 61",
+      "form": "GSTR-3B",
+      "keywords": [
+        "GSTR-3B",
+        "summary return",
+        "GSTR3B",
+        "monthly return"
+      ],
+      "applies_to": [
+        "all"
+      ],
+      "conditions": {
+        "has_gst": true
+      },
+      "urgency": "high",
+      "recurrence": "monthly",
+      "due": {
+        "type": "monthly_day",
+        "day": 20
+      },
+      "action": "File the monthly summary return and discharge the net tax liability by the 20th of the following month.",
+      "penalty": "Interest at 18 percent per annum on unpaid tax plus Rs 50 per day late fee (Rs 20 per day for nil returns).",
+      "training_phrases": [
+        "Extension of the due date for furnishing the return in FORM GSTR-3B for the month",
+        "Seeks to extend the due date for furnishing FORM GSTR-3B for registered persons whose principal place of business is in the State"
+      ]
+    },
+    {
+      "id": "gst_qrmp",
+      "title": "File quarterly GSTR-1 and pay monthly under QRMP",
+      "category": "tax_compliance",
+      "source_body": "CBIC",
+      "citation": "Notification 84/2020-Central Tax, QRMP scheme",
+      "form": "GSTR-1 (QRMP)",
+      "keywords": [
+        "QRMP",
+        "quarterly return monthly payment",
+        "IFF",
+        "invoice furnishing facility"
+      ],
+      "applies_to": [
+        "all"
+      ],
+      "conditions": {
+        "has_gst": true,
+        "turnover_max_inr": 50000000
+      },
+      "urgency": "medium",
+      "recurrence": "quarterly",
+      "due": {
+        "type": "quarterly_day",
+        "day": 13
+      },
+      "action": "Small taxpayers who opted into QRMP file GSTR-1 quarterly by the 13th after quarter end while paying tax monthly through form PMT-06.",
+      "penalty": "Late fee and 18 percent interest as for regular returns."
+    },
+    {
+      "id": "gst_gstr9",
+      "title": "File GSTR-9 annual return",
+      "category": "tax_compliance",
+      "source_body": "CBIC",
+      "citation": "Section 44, CGST Act 2017",
+      "form": "GSTR-9",
+      "keywords": [
+        "GSTR-9",
+        "annual return",
+        "GST annual"
+      ],
+      "applies_to": [
+        "all"
+      ],
+      "conditions": {
+        "has_gst": true,
+        "turnover_min_inr": 20000000
+      },
+      "urgency": "medium",
+      "recurrence": "annual",
+      "due": {
+        "type": "fixed_annual",
+        "month": 12,
+        "day": 31
+      },
+      "action": "File the GST annual return consolidating the year's outward and inward supplies and input tax credit claimed.",
+      "penalty": "Rs 200 per day of delay, capped at 0.5 percent of turnover.",
+      "training_phrases": [
+        "Exemption from filing the annual return in FORM GSTR-9 for registered persons below the turnover limit"
+      ]
+    },
+    {
+      "id": "gst_gstr9c",
+      "title": "File GSTR-9C reconciliation statement",
+      "category": "tax_compliance",
+      "source_body": "CBIC",
+      "citation": "Section 44(2), CGST Act 2017",
+      "form": "GSTR-9C",
+      "keywords": [
+        "GSTR-9C",
+        "reconciliation statement",
+        "GST audit"
+      ],
+      "applies_to": [
+        "all"
+      ],
+      "conditions": {
+        "has_gst": true,
+        "turnover_min_inr": 50000000
+      },
+      "urgency": "medium",
+      "recurrence": "annual",
+      "due": {
+        "type": "fixed_annual",
+        "month": 12,
+        "day": 31
+      },
+      "action": "File the self-certified reconciliation between the audited financial statements and the GST annual return.",
+      "penalty": "Treated as a failure to furnish the annual return; general penalty under Section 125 up to Rs 25,000."
+    },
+    {
+      "id": "gst_einvoice",
+      "title": "Generate e-invoices through the IRP for all B2B supplies",
+      "category": "tax_compliance",
+      "source_body": "CBIC",
+      "citation": "Rule 48(4), CGST Rules 2017",
+      "keywords": [
+        "e-invoice",
+        "e-invoicing",
+        "IRN",
+        "invoice registration portal",
+        "IRP"
+      ],
+      "applies_to": [
+        "all"
+      ],
+      "conditions": {
+        "has_gst": true,
+        "turnover_min_inr": 50000000
+      },
+      "urgency": "high",
+      "recurrence": "continuous",
+      "due": {
+        "type": "days_from_policy",
+        "days": 30
+      },
+      "action": "Register every B2B invoice on the Invoice Registration Portal and carry the IRN and signed QR code on the invoice.",
+      "penalty": "An invoice without a valid IRN is not a valid tax invoice; the recipient loses input tax credit and a penalty of Rs 10,000 per invoice applies.",
+      "training_phrases": [
+        "Lowering of the aggregate turnover threshold for mandatory e-invoicing of B2B supplies",
+        "Registered persons whose aggregate turnover exceeds the prescribed limit shall report invoices to the Invoice Registration Portal and obtain an IRN"
+      ]
+    },
+    {
+      "id": "gst_hsn_food_rate",
+      "title": "Review HSN classification and GST rate changes for food products",
+      "category": "tax_compliance",
+      "source_body": "CBIC",
+      "citation": "GST rate notifications under Section 9, CGST Act 2017",
+      "keywords": [
+        "HSN",
+        "rate notification",
+        "tariff",
+        "food product",
+        "GST rate",
+        "chapter 19",
+        "chapter 20",
+        "chapter 21",
+        "namkeen",
+        "beverage",
+        "confectionery",
+        "snack"
+      ],
+      "applies_to": [
+        "all"
+      ],
+      "conditions": {
+        "has_gst": true,
+        "industry_in": [
+          "Food & Beverage / Restaurant",
+          "Manufacturing"
+        ]
+      },
+      "urgency": "high",
+      "recurrence": "event_driven",
+      "due": {
+        "type": "days_from_policy",
+        "days": 15
+      },
+      "action": "Re-verify the HSN code and applicable GST rate for each SKU against the notification, then update the billing master and price lists. Food classification is unusually volatile: the same product can sit at 5, 12 or 18 percent depending on packaging and branding.",
+      "penalty": "Short payment of tax with 18 percent interest and a penalty of 10 percent of the tax shortfall, minimum Rs 10,000.",
+      "training_phrases": [
+        "Clarification regarding the applicable GST rate and HSN classification of branded and unbranded food products",
+        "Recommendations of the GST Council on rate changes for goods, including pre-packaged and labelled food items"
+      ]
+    },
+    {
+      "id": "gst_eway_bill",
+      "title": "Generate e-way bills for consignments above the threshold",
+      "category": "tax_compliance",
+      "source_body": "CBIC",
+      "citation": "Rule 138, CGST Rules 2017",
+      "keywords": [
+        "e-way bill",
+        "eway",
+        "consignment value",
+        "goods in transit"
+      ],
+      "applies_to": [
+        "all"
+      ],
+      "conditions": {
+        "has_gst": true
+      },
+      "urgency": "medium",
+      "recurrence": "continuous",
+      "due": {
+        "type": "days_from_policy",
+        "days": 15
+      },
+      "action": "Generate an e-way bill for every movement of goods exceeding Rs 50,000 in value, and track state-specific intrastate thresholds.",
+      "penalty": "Penalty of Rs 10,000 or the tax sought to be evaded, whichever is higher, plus detention of the goods and vehicle.",
+      "training_phrases": [
+        "Amendment to the e-way bill rules for the movement of consignments of goods"
+      ]
+    },
+    {
+      "id": "fssai_licence_renewal",
+      "title": "Renew the FSSAI licence before expiry",
+      "category": "food_safety",
+      "source_body": "FSSAI",
+      "citation": "Regulation 2.1.7, FSS (Licensing and Registration of Food Businesses) Regulations 2011",
+      "keywords": [
+        "FSSAI licence",
+        "FSSAI license",
+        "licence renewal",
+        "license renewal",
+        "registration certificate",
+        "FBO"
+      ],
+      "applies_to": [
+        "all"
+      ],
+      "conditions": {
+        "has_fssai": true
+      },
+      "urgency": "high",
+      "recurrence": "annual",
+      "due": {
+        "type": "days_before_licence_expiry",
+        "days": 30
+      },
+      "action": "Apply for renewal at least 30 days before the licence expires. An application filed after expiry requires a fresh licence and the food business must stop operating in the interim.",
+      "penalty": "Rs 100 per day of delay after expiry; operating without a valid licence attracts imprisonment up to six months and a fine up to Rs 5 lakh under Section 63.",
+      "training_phrases": [
+        "Gazette notification regarding the registration and licensing of food business operators under the Food Safety and Standards Act"
+      ]
+    },
+    {
+      "id": "fssai_annual_return_d1",
+      "title": "File FSSAI annual return in Form D1",
+      "category": "food_safety",
+      "source_body": "FSSAI",
+      "citation": "Regulation 2.1.13, FSS (Licensing and Registration) Regulations 2011",
+      "form": "Form D1",
+      "keywords": [
+        "Form D1",
+        "annual return",
+        "FSSAI return",
+        "D-1"
+      ],
+      "applies_to": [
+        "all"
+      ],
+      "conditions": {
+        "has_fssai": true
+      },
+      "urgency": "high",
+      "recurrence": "annual",
+      "due": {
+        "type": "fixed_annual",
+        "month": 5,
+        "day": 31
+      },
+      "action": "Every manufacturer, importer, packer and labeller holding an FSSAI licence files Form D1 for the preceding financial year, product by product, by 31 May.",
+      "penalty": "Rs 100 per day of delay."
+    },
+    {
+      "id": "fssai_half_yearly_d2",
+      "title": "File FSSAI half-yearly return in Form D2",
+      "category": "food_safety",
+      "source_body": "FSSAI",
+      "citation": "Regulation 2.1.13(2), FSS (Licensing and Registration) Regulations 2011",
+      "form": "Form D2",
+      "keywords": [
+        "Form D2",
+        "half yearly return",
+        "milk",
+        "dairy",
+        "D-2"
+      ],
+      "applies_to": [
+        "all"
+      ],
+      "conditions": {
+        "has_fssai": true,
+        "industry_in": [
+          "Food & Beverage / Restaurant",
+          "Manufacturing"
+        ]
+      },
+      "urgency": "medium",
+      "recurrence": "half_yearly",
+      "due": {
+        "type": "half_yearly",
+        "dates": [
+          [
+            4,
+            30
+          ],
+          [
+            10,
+            31
+          ]
+        ]
+      },
+      "action": "Businesses manufacturing or handling milk and milk products file Form D2 for each half year, in addition to Form D1.",
+      "penalty": "Rs 100 per day of delay."
+    },
+    {
+      "id": "fssai_labelling",
+      "title": "Update pack artwork for labelling and display requirement changes",
+      "category": "food_safety",
+      "source_body": "FSSAI",
+      "citation": "FSS (Labelling and Display) Regulations 2020",
+      "keywords": [
+        "labelling",
+        "labeling",
+        "food label",
+        "display",
+        "pre-packaged",
+        "packaging requirement",
+        "nutritional information",
+        "front of pack",
+        "allergen",
+        "veg logo",
+        "shelf life",
+        "best before",
+        "date marking"
+      ],
+      "applies_to": [
+        "all"
+      ],
+      "conditions": {
+        "has_fssai": true
+      },
+      "urgency": "high",
+      "recurrence": "event_driven",
+      "due": {
+        "type": "days_from_policy",
+        "days": 90
+      },
+      "action": "Reprint pack artwork to match the revised declaration requirements and clear existing printed stock before the transition date. Artwork and print lead times mean this must start the moment the notification lands.",
+      "penalty": "Product is deemed misbranded under Section 52, attracting a penalty up to Rs 3 lakh, plus recall cost of non-compliant stock.",
+      "training_phrases": [
+        "Food Safety and Standards (Labelling and Display) Amendment Regulations notified in the Gazette"
+      ]
+    },
+    {
+      "id": "fssai_fostac_supervisor",
+      "title": "Maintain a FoSTaC-trained food safety supervisor",
+      "category": "food_safety",
+      "source_body": "FSSAI",
+      "citation": "Condition 12, Schedule 4, FSS (Licensing and Registration) Regulations 2011",
+      "keywords": [
+        "FoSTaC",
+        "food safety supervisor",
+        "food safety training",
+        "food handler"
+      ],
+      "applies_to": [
+        "all"
+      ],
+      "conditions": {
+        "has_fssai": true,
+        "min_employees": 10
+      },
+      "urgency": "medium",
+      "recurrence": "annual",
+      "due": {
+        "type": "days_from_policy",
+        "days": 60
+      },
+      "action": "Keep at least one FoSTaC-certified food safety supervisor for every 25 food handlers on the premises, and retain certificates for inspection.",
+      "penalty": "Licence suspension or cancellation on inspection; improvement notice under Section 32."
+    },
+    {
+      "id": "fssai_schedule4_hygiene",
+      "title": "Complete the Schedule 4 hygiene and sanitary self-audit",
+      "category": "food_safety",
+      "source_body": "FSSAI",
+      "citation": "Schedule 4, FSS (Licensing and Registration) Regulations 2011",
+      "keywords": [
+        "Schedule 4",
+        "hygienic and sanitary",
+        "sanitary practices",
+        "food safety audit",
+        "hygiene inspection",
+        "good manufacturing practice",
+        "GMP",
+        "food safety management system",
+        "FSMS"
+      ],
+      "applies_to": [
+        "all"
+      ],
+      "conditions": {
+        "has_fssai": true
+      },
+      "urgency": "medium",
+      "recurrence": "half_yearly",
+      "due": {
+        "type": "half_yearly",
+        "dates": [
+          [
+            3,
+            31
+          ],
+          [
+            9,
+            30
+          ]
+        ]
+      },
+      "action": "Carry out the Schedule 4 self-assessment of hygienic and sanitary practices and file the FSMS audit report where a third-party audit is mandated for the product category.",
+      "penalty": "Improvement notice, and on continued default, licence suspension under Section 32(3).",
+      "training_phrases": [
+        "Gazette notification of NABL accredited laboratories and food analysts notified under the Food Safety and Standards Act",
+        "Notification of Central Food Safety Officers and referral food laboratories for the purposes of the Act"
+      ]
+    },
+    {
+      "id": "fssai_recall_plan",
+      "title": "Keep a documented food recall plan in force",
+      "category": "food_safety",
+      "source_body": "FSSAI",
+      "citation": "FSS (Food Recall Procedure) Regulations 2017",
+      "keywords": [
+        "food recall",
+        "product withdrawal",
+        "unsafe food",
+        "traceability",
+        "batch traceability",
+        "lot number"
+      ],
+      "applies_to": [
+        "all"
+      ],
+      "conditions": {
+        "has_fssai": true
+      },
+      "urgency": "medium",
+      "recurrence": "event_driven",
+      "due": {
+        "type": "days_from_policy",
+        "days": 30
+      },
+      "action": "Maintain and periodically test a written recall plan with batch-level traceability one step forward and one step back, and notify the authority within 24 hours of identifying unsafe food.",
+      "penalty": "Penalty up to Rs 5 lakh under Section 28 read with Section 58, and prosecution where unsafe food reached consumers."
+    },
+    {
+      "id": "fssai_licence_category",
+      "title": "Confirm the FSSAI licence tier still matches turnover",
+      "category": "food_safety",
+      "source_body": "FSSAI",
+      "citation": "Schedule 1, FSS (Licensing and Registration) Regulations 2011",
+      "keywords": [
+        "central licence",
+        "state licence",
+        "basic registration",
+        "eligibility",
+        "turnover limit",
+        "licence category"
+      ],
+      "applies_to": [
+        "all"
+      ],
+      "conditions": {
+        "has_fssai": true
+      },
+      "urgency": "high",
+      "recurrence": "annual",
+      "due": {
+        "type": "fixed_annual",
+        "month": 4,
+        "day": 30
+      },
+      "action": "Basic registration covers turnover up to Rs 12 lakh, a State licence up to Rs 20 crore, and a Central licence above that or for import, export and multi-state operations. Crossing a threshold requires upgrading the licence, not renewing the existing one.",
+      "penalty": "Operating on the wrong licence tier is treated as operating without a licence under Section 63."
+    },
+    {
+      "id": "fssai_import_clearance",
+      "title": "Register as an importer and clear consignments through FICS",
+      "category": "food_safety",
+      "source_body": "FSSAI",
+      "citation": "FSS (Import) Regulations 2017",
+      "keywords": [
+        "food import",
+        "food importer",
+        "FICS",
+        "consignment clearance",
+        "customs clearance",
+        "NOC",
+        "port of entry"
+      ],
+      "applies_to": [
+        "all"
+      ],
+      "conditions": {
+        "has_fssai": true,
+        "has_import_export": true
+      },
+      "urgency": "medium",
+      "recurrence": "continuous",
+      "due": {
+        "type": "days_from_policy",
+        "days": 30
+      },
+      "action": "Hold a Central licence endorsed for import, file consignment details on the Food Import Clearance System, and obtain an NOC before customs clearance.",
+      "penalty": "Consignment detention, re-export or destruction at the importer's cost."
+    }
+  ],
+  "obligation_signals": {
+    "definitional": [
+      "shall mean",
+      "shall include",
+      "shall be deemed",
+      "shall be construed",
+      "means and includes",
+      "for the purposes of",
+      "in this act",
+      "in this section",
+      "in this chapter",
+      "explanation.",
+      "interpretation",
+      "definitions"
+    ],
+    "obligation": [
+      "shall not",
+      "shall be liable",
+      "shall be punishable",
+      "shall obtain",
+      "shall register",
+      "shall pay",
+      "shall file",
+      "shall furnish",
+      "shall maintain",
+      "shall submit",
+      "shall ensure",
+      "shall be responsible",
+      "no person shall",
+      "required to",
+      "mandatory",
+      "must",
+      "liable to",
+      "punishable with",
+      "penalty",
+      "shall"
+    ]
+  }
 }

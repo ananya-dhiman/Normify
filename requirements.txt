@@ -1,21 +1,39 @@
+# Normify backend dependencies
+#
+# One web framework: FastAPI. Flask and flask-cors were removed when the
+# parallel Flask scraper harness was retired (see _archive/README.md).
+#
+# Install:  pip install -r requirements.txt
+# The NLP block is the heavy part; see the note below if you want to skip it.
+
+# --- Web layer -----------------------------------------------------------
 fastapi==0.110.0
 uvicorn[standard]==0.29.0
-sqlalchemy==2.0.29
 pydantic[email]==2.6.4
+sqlalchemy==2.0.29
 python-dotenv==1.0.1
 httpx==0.27.0
+
+# --- Scraping ------------------------------------------------------------
+requests==2.31.0
 beautifulsoup4==4.12.3
-playwright==1.43.0
-sendgrid==6.11.0
-scikit-learn>=1.4.0
-joblib>=1.3.0
-numpy>=1.26.0
+lxml==5.2.1
+pdfplumber==0.11.0
+selenium==4.21.0
+webdriver-manager==4.0.1
+
+# --- NLP pipeline --------------------------------------------------------
+# torch and transformers are ~2 GB. The ingestion pipeline degrades
+# gracefully without them: it falls back to the rulebook-keyword classifier
+# and the extractive summariser, and prints a warning saying so. Skip this
+# block for a lightweight install; the app still runs end to end.
 transformers>=4.38.0
 accelerate>=1.1.0
 torch>=2.2.0
 sentencepiece
-requests==2.31.0
-lxml==5.2.1
+scikit-learn>=1.4.0
+joblib>=1.3.0
+numpy>=1.26.0
 
 # --- PDF extraction cascade (scrapers/pdf_extract.py) ---
 # pdfplumber is the always-on baseline tier. The two below are optional:
@@ -26,15 +44,14 @@ lxml==5.2.1
 #                  tesseract binary on PATH plus hin+eng language data:
 #                  https://github.com/UB-Mannheim/tesseract/wiki (Windows)
 # Verify what is live with: python scripts/check_extraction.py
-pdfplumber==0.11.0
 pymupdf>=1.24.0
 pytesseract>=0.3.10
 pillow>=10.0.0
 feedparser==6.0.11
-selenium==4.21.0
-webdriver-manager==4.0.1
+# Only for the root-level api/ Flask harness from the transformers branch.
 flask==3.0.3
 flask-cors==4.0.1
 
-
-
+# --- Optional ------------------------------------------------------------
+# Email digests, only needed if SENDGRID_API_KEY is configured.
+sendgrid==6.11.0

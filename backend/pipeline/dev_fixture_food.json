@@ -1,0 +1,89 @@
+{
+  "_note": "DEVELOPMENT FIXTURE, NOT SCRAPED DATA. These records are representative of the circulars the MCA, CBIC and FSSAI scrapers return, written so the rule engine and UI can be exercised without network access to the government portals. Every record is ingested with provenance='fixture' and is badged as sample data in the UI. The regulatory instruments referenced (GSTR-3B, Form D1, the Labelling and Display Regulations 2020, DIR-3 KYC) are real; the circular numbers, dates and wording here are illustrative. Replace with a real crawl by running: python ingest.py --portal all --limit 20",
+  "records": [
+    {
+      "title": "Revision of labelling and display requirements for pre-packaged food: nutritional declaration and allergen listing",
+      "portal": "FSSAI",
+      "raw_text": "In exercise of the powers conferred by the Food Safety and Standards Act 2006, the Food Authority hereby notifies amendments to the Food Safety and Standards (Labelling and Display) Regulations 2020. Every food business operator engaged in manufacturing or packing pre-packaged food shall declare, per 100 g or 100 ml, the quantity of energy, total sugar, added sugar, total fat, saturated fat, trans fat and sodium on the principal display panel. The declaration of the eight major allergen groups shall appear in bold immediately following the ingredient list. Food business operators shall exhaust existing printed packaging material or bring labels into conformity not later than 180 days from the date of publication of this notification. Non-compliant pre-packaged food shall be deemed misbranded and shall attract penalty under Section 52 of the Act.",
+      "published_at": "2026-08-28",
+      "date_str": "2026-08-28"
+    },
+    {
+      "title": "Clarification on GST rate and HSN classification of branded namkeen, bhujia and savoury snacks",
+      "portal": "CBIC",
+      "raw_text": "References have been received seeking clarification on the applicable rate of GST on namkeen, bhujia, mixture, chabena and similar edible preparations. It is clarified that such preparations, when put up in unit containers and bearing a registered brand name, fall under HSN 2106 90 99 and attract GST at the rate of twelve per cent. Where the same goods are supplied other than in unit containers and do not bear a registered brand name, the rate of five per cent shall apply. Suppliers are advised to review the classification adopted for each stock keeping unit and revise their billing masters accordingly. Any short payment of tax arising from incorrect classification shall attract interest under Section 50 and penalty under Section 122 of the CGST Act 2017.",
+      "published_at": "2026-09-02",
+      "date_str": "2026-09-02"
+    },
+    {
+      "title": "Extension of due date for furnishing FORM GSTR-3B for the month of August 2026",
+      "portal": "CBIC",
+      "raw_text": "In exercise of the powers conferred by Section 39 of the Central Goods and Services Tax Act 2017 read with Rule 61 of the CGST Rules 2017, the Commissioner hereby extends the last date for furnishing the return in FORM GSTR-3B for the month of August 2026 to the twenty-fourth day of September 2026 for registered persons whose principal place of business is in the states affected by disruption of electronic filing services. For all other registered persons the due date of the twentieth day of the month succeeding the tax period remains unchanged. Interest under Section 50 shall continue to apply on any tax remaining unpaid beyond the original due date notwithstanding this extension of the filing date.",
+      "published_at": "2026-09-08",
+      "date_str": "2026-09-08"
+    },
+    {
+      "title": "Annual return in Form D1 for licensed food business operators: filing window for financial year 2025-26",
+      "portal": "FSSAI",
+      "raw_text": "All food business operators holding a licence under the Food Safety and Standards (Licensing and Registration of Food Businesses) Regulations 2011, other than those engaged exclusively in retail or catering, are required to furnish an annual return in Form D1 in respect of each licence held. The return shall report, product by product, the quantity manufactured, handled, imported or exported during the financial year. The return for financial year 2025-26 shall be furnished not later than the thirty-first day of May 2026. Food business operators handling milk or milk products shall additionally furnish the half yearly return in Form D2. Failure to furnish the return within the prescribed period shall attract a penalty of one hundred rupees for each day of delay.",
+      "published_at": "2026-04-15",
+      "date_str": "2026-04-15"
+    },
+    {
+      "title": "Mandatory DIR-3 KYC for directors and designated partners for financial year 2026-27",
+      "portal": "MCA",
+      "raw_text": "Every individual who holds a Director Identification Number as on the thirty-first day of March 2026 and whose DIN is in approved status is required to submit e-form DIR-3 KYC on or before the thirtieth day of September 2026. An individual who has previously submitted DIR-3 KYC and whose particulars remain unchanged may verify the same through the web service DIR-3 KYC-WEB. Where the form is not filed within the prescribed period the Director Identification Number shall be marked as deactivated due to non-filing of DIR-3 KYC, and reactivation shall be permitted only on payment of a fee of five thousand rupees. Companies are advised to ensure compliance by all directors on their boards.",
+      "published_at": "2026-08-20",
+      "date_str": "2026-08-20"
+    },
+    {
+      "title": "Lowering of the aggregate turnover threshold for mandatory e-invoicing under Rule 48(4)",
+      "portal": "CBIC",
+      "raw_text": "In exercise of the powers conferred by sub-rule (4) of Rule 48 of the Central Goods and Services Tax Rules 2017, the Central Government hereby notifies that registered persons whose aggregate turnover in any preceding financial year from 2017-18 onwards exceeds five crore rupees shall prepare invoices in respect of supplies to registered persons by including the particulars contained in FORM GST INV-01 after obtaining an Invoice Reference Number from the Invoice Registration Portal. An invoice issued in contravention of this rule shall not be treated as an invoice. The recipient shall not be entitled to input tax credit in respect of such a document. This notification shall come into force with effect from the first day of November 2026.",
+      "published_at": "2026-09-05",
+      "date_str": "2026-09-05"
+    },
+    {
+      "title": "Food recall procedure: reporting obligations and traceability records for food business operators",
+      "portal": "FSSAI",
+      "raw_text": "Attention of all food business operators is drawn to the Food Safety and Standards (Food Recall Procedure) Regulations 2017. Every food business operator engaged in manufacture, import or distribution shall prepare and keep in readiness a written food recall plan, and shall nominate a recall coordinator whose contact particulars are intimated to the licensing authority. The food business operator shall maintain records enabling traceability of each lot or batch one step backward to the immediate supplier and one step forward to the immediate recipient. On becoming aware that a food handled by it is unsafe, the food business operator shall inform the concerned licensing authority within twenty four hours and shall initiate recall action forthwith. Failure to comply shall attract action under Section 28 read with Section 58 of the Act.",
+      "published_at": "2026-07-11",
+      "date_str": "2026-07-11"
+    },
+    {
+      "title": "Half yearly return in Form MSME-1 in respect of outstanding dues to micro and small enterprises",
+      "portal": "MCA",
+      "raw_text": "In pursuance of the order issued under Section 405 of the Companies Act 2013, every specified company which has received goods or services from a micro or small enterprise and whose payment to such supplier is outstanding for a period exceeding forty five days from the date of acceptance shall furnish a half yearly return in Form MSME-1. The return for the period April to September shall be furnished by the thirty first day of October and the return for the period October to March by the thirtieth day of April. The return shall state the amount of payment due and the reasons for the delay. Attention is drawn to the fact that companies procuring agricultural produce, packaging material and job work services from small suppliers are frequently within the scope of this requirement.",
+      "published_at": "2026-08-05",
+      "date_str": "2026-08-05"
+    },
+    {
+      "title": "Requirement of a trained food safety supervisor under the FoSTaC programme",
+      "portal": "FSSAI",
+      "raw_text": "In terms of the conditions of licence specified in Schedule 4 of the Food Safety and Standards (Licensing and Registration of Food Businesses) Regulations 2011, every food business operator shall ensure that there is at least one trained food safety supervisor for every twenty five food handlers or part thereof engaged on the premises. Training shall be undertaken through the Food Safety Training and Certification programme of the Food Authority. Certificates of training shall be retained on the premises and produced at the time of inspection. Where the licensing authority finds that the requirement is not met, an improvement notice may be issued under Section 32 of the Act, and continued non-compliance may result in suspension or cancellation of the licence.",
+      "published_at": "2026-06-19",
+      "date_str": "2026-06-19"
+    },
+    {
+      "title": "Advisory on hygienic and sanitary practices and third party food safety audit for high risk food categories",
+      "portal": "FSSAI",
+      "raw_text": "Food business operators are advised to review compliance with the hygienic and sanitary practices set out in Part II of Schedule 4 of the Food Safety and Standards (Licensing and Registration of Food Businesses) Regulations 2011. Manufacturers of food categories notified as high risk shall obtain a food safety audit from an agency recognised by the Food Authority under the Food Safety and Standards (Food Safety Auditing) Regulations 2018, at a frequency of once in a financial year. The audit report shall be uploaded to the Food Safety Compliance System. This advisory does not create a new obligation but consolidates existing requirements, and food business operators are encouraged to complete a documented self assessment ahead of any hygiene inspection.",
+      "published_at": "2026-05-30",
+      "date_str": "2026-05-30"
+    },
+    {
+      "title": "Filing of financial statements in Form AOC-4 and annual return in Form MGT-7 for financial year 2025-26",
+      "portal": "MCA",
+      "raw_text": "Companies are reminded that the financial statements, including consolidated financial statements where applicable, together with all documents required to be annexed thereto, shall be filed with the Registrar in Form AOC-4 within thirty days of the date of the annual general meeting as provided in Section 137 of the Companies Act 2013. The annual return shall be filed in Form MGT-7 within sixty days from the date of the annual general meeting as provided in Section 92. One Person Companies shall file the annual return in Form MGT-7A. Delay in filing shall attract additional fee of one hundred rupees for each day of default without any ceiling. Companies are advised not to defer filing to the last date in view of the volume of filings received in the closing days of the filing window.",
+      "published_at": "2026-09-01",
+      "date_str": "2026-09-01"
+    },
+    {
+      "title": "Consultation paper on proposed amendments to standards for non-alcoholic beverages",
+      "portal": "FSSAI",
+      "raw_text": "The Food Authority invites comments from stakeholders on the draft amendments to the Food Safety and Standards (Food Products Standards and Food Additives) Regulations 2011 in relation to standards for non-alcoholic carbonated and non-carbonated beverages. The draft proposes revised limits for the use of specified sweeteners and revised requirements for the declaration of caffeine content. This is a consultation document and does not impose any obligation at this stage. Comments may be submitted within sixty days of publication. A final notification, if any, will be issued separately and will specify its own date of coming into force.",
+      "published_at": "2026-08-12",
+      "date_str": "2026-08-12"
+    }
+  ]
+}

@@ -48,31 +48,30 @@ SAMPLE_TEST_CASES = [
         "expected": "tax_compliance"
     },
     {
-        "title": "Data Protection & Privacy Notice",
-        "text": (
-            "Data fiduciaries must implement appropriate technical and organizational measures to safeguard "
-            "personal data against unauthorized access, breach, processing, or destruction. Any data breach "
-            "must be reported to the Data Protection Board within 6 hours of discovery."
-        ),
-        "expected": "data_privacy"
-    },
-    {
         "title": "FSSAI Food Packaging & Safety Norms",
         "text": (
             "Food Business Operators (FBOs) are required to ensure clear labeling of nutritional content, "
             "allergen declarations, and manufacturing dates on all packaged food products. Recycling plastics "
             "in direct contact with food is strictly prohibited under environmental and safety guidelines."
         ),
-        "expected": "environmental"
+        "expected": "food_safety"
     },
     {
-        "title": "Corporate Board Diversity & Audit Committee Rules",
+        "title": "Annual Filing of Financial Statements (MCA)",
         "text": (
-            "Every listed company shall ensure that its Board of Directors has an optimum combination of executive "
-            "and non-executive directors with at least one independent woman director. The Audit Committee must meet "
-            "at least four times a year with a minimum quorum of two independent members."
+            "Every company shall file its financial statements in Form AOC-4 and its annual return in Form "
+            "MGT-7 with the Registrar of Companies within the time specified under the Companies Act, 2013. "
+            "Directors must also complete DIR-3 KYC before 30 September."
         ),
-        "expected": "corporate_governance"
+        "expected": "mca_filings"
+    },
+    {
+        "title": "Public Holiday Notice",
+        "text": (
+            "The office will remain closed on account of the public holiday. Visitors are requested to "
+            "plan their visits accordingly. Normal working hours resume the following day."
+        ),
+        "expected": "other"
     }
 ]
 
@@ -112,7 +111,8 @@ def run_distilbert_evaluation():
 
         if result:
             review_flag = " [NEEDS REVIEW]" if result.needs_review else " [CONFIDENT]"
-            print(f"  Predicted Cat : {result.category_label} ({result.category_id})")
+            mark = "OK" if result.category_id == test["expected"] else f"expected {test['expected']}"
+            print(f"  Predicted Cat : {result.category_label} ({result.category_id})  [{mark}]")
             print(f"  Confidence    : {result.confidence * 100:.2f}%{review_flag}")
             print(f"  Inference Time: {infer_time_ms:.1f} ms")
         else:
@@ -145,11 +145,11 @@ def run_t5_evaluations():
 def run_model_stats():
     print_banner("3. DATASET & EVALUATION METRICS")
     
-    clean_data_path = _PIPELINE_DIR / "training_data_clean.json"
+    clean_data_path = _PIPELINE_DIR / "training_set_india.json"
     if clean_data_path.exists():
         with open(clean_data_path, encoding="utf-8") as f:
-            data = json.load(f)
-        print(f"  Clean Training Samples : {len(data):,}")
+            data = json.load(f)["rows"]
+        print(f"  Indian Training Samples: {len(data):,}  ({clean_data_path.name})")
         
         from collections import Counter
         counts = Counter(d.get("label", "unknown") for d in data)
@@ -160,13 +160,6 @@ def run_model_stats():
     else:
         print(f"  Training data file not found at {clean_data_path}")
 
-    report_path = _PIPELINE_DIR / "preprocess_report.json"
-    if report_path.exists():
-        with open(report_path, encoding="utf-8") as f:
-            report = json.load(f)
-        print("\n  Preprocessing Pipeline Stats:")
-        for k, v in report.items():
-            print(f"    - {k:<24} : {v}")
 
 
 if __name__ == "__main__":

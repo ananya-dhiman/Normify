@@ -1,31 +1,39 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
-  Scale, Eye, EyeOff, Info, ChevronLeft, ChevronRight,
-  Zap, CalendarDays, Calendar, CheckCircle2
+  Scale, Info, ChevronLeft, ChevronRight, ShieldCheck,
+  Zap, CalendarDays, Calendar, CheckCircle2, AlertTriangle,
 } from 'lucide-react';
 import ProgressBar from '../components/ProgressBar';
 import {
   INDIAN_STATES, COMPANY_TYPES, INDUSTRY_SECTORS,
   EMPLOYEE_RANGES, TURNOVER_RANGES, COMPLIANCE_CATEGORIES,
-} from '../data/mockData';
+} from '../data/referenceData';
+import { saveProfile } from '../database/localDb';
+import { syncPublicData } from '../services/sync';
 import './RegisterPage.css';
 
 export default function RegisterPage() {
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [loadProgress, setLoadProgress] = useState(0);
+  const [statusLine, setStatusLine] = useState('');
+  const [error, setError] = useState(null);
 
-  // Form state
+  /*
+     Onboarding state. There is no password field: the server holds no user
+     account to authenticate against, so a credential here would be
+     security theatre. Email is optional and is the only field that can
+     ever reach the server, and only if the user opts into digests.
+  */
   const [form, setForm] = useState({
-    fullName: '', email: '', password: '', confirmPassword: '',
+    fullName: '', email: '', emailOptIn: false,
     companyName: '', companyType: '', state: '', yearOfIncorporation: '', cin: '', gstin: '',
     industry: '', employeeRange: '', turnoverRange: '',
-    hasGST: false, hasFSSAI: false, hasImportExport: false, hasRBI: false,
-    categories: ['gst', 'income-tax', 'mca'],
+    hasGST: false, hasFSSAI: false, hasImportExport: false,
+    fssaiLicenceExpiry: '',
+    categories: ['gst', 'mca', 'fssai'],
     alertFrequency: 'daily',
     language: 'english',
   });
@@ -40,8 +48,13 @@ export default function RegisterPage() {
     }));
   };
 
-  const passwordsMatch = form.password && form.confirmPassword && form.password === form.confirmPassword;
-  const passwordsMismatch = form.confirmPassword && form.password !== form.confirmPassword;
+  // Onboarding cannot proceed without the fields the rule engine needs to
+  // decide which obligations apply. Everything else is genuinely optional.
+  const canProceed = () => {
+    if (step === 2) return Boolean(form.companyType && form.state);
+    if (step === 3) return Boolean(form.industry && form.employeeRange && form.turnoverRange);
+    return true;
+  };
 
   const nextStep = () => {
     if (step < 4) setStep(step + 1);
@@ -52,32 +65,99 @@ export default function RegisterPage() {
     if (step > 1) setStep(step - 1);
   };
 
-  const handleComplete = () => {
+  /*
+     Completing onboarding writes the profile to IndexedDB on this device,
+     downloads the public circulars feed and rulebook, and runs the rule
+     engine locally. No request carrying profile data is made at any point:
+     the two network calls are a GET of public circulars and a GET of the
+     public rulebook, both identical for every user of the app.
+  */
+  const handleComplete = async () => {
+    setError(null);
     setShowSuccess(true);
-    let progress = 0;
-    const interval = setInterval(() => {
-      progress += 2;
-      setLoadProgress(progress);
-      if (progress >= 100) {
-        clearInterval(interval);
-        setTimeout(() => navigate('/dashboard'), 500);
+    setLoadProgress(10);
+
+    try {
+      setStatusLine('Saving your profile to this device');
+      await saveProfile({
+        fullName: form.fullName.trim(),
+        email: form.email.trim(),
+        emailOptIn: form.emailOptIn,
+        companyName: form.companyName.trim(),
+        companyType: form.companyType,
+        state: form.state,
+        yearOfIncorporation: form.yearOfIncorporation,
+        cin: form.cin.trim(),
+        gstin: form.gstin.trim(),
+        industry: form.industry,
+        employeeRange: form.employeeRange,
+        turnoverRange: form.turnoverRange,
+        hasGST: form.hasGST,
+        hasFSSAI: form.hasFSSAI,
+        hasImportExport: form.hasImportExport,
+        fssaiLicenceExpiry: form.fssaiLicenceExpiry || null,
+        categories: form.categories,
+        alertFrequency: form.alertFrequency,
+        language: form.language,
+        onboarded_at: new Date().toISOString(),
+      });
+      setLoadProgress(35);
+
+      const report = await syncPublicData((msg) => {
+        setStatusLine(msg);
+        setLoadProgress((p) => Math.min(90, p + 15));
+      });
+
+      setLoadProgress(100);
+      if (report.engine?.ran) {
+        setStatusLine(
+          `${report.engine.added} compliance actions generated on this device`,
+        );
+      } else if (report.error) {
+        setError(report.error);
+        return;
       }
-    }, 60);
+
+      setTimeout(() => navigate('/dashboard'), 700);
+    } catch (err) {
+      setError(err.message ?? 'Something went wrong saving your profile.');
+    }
   };
 
-  // Success screen
+  // Success / progress screen
   if (showSuccess) {
     return (
       <div className="register-page">
         <div className="register-card success-card">
-          <div className="success-checkmark">
-            <CheckCircle2 size={64} />
-          </div>
-          <h2>Your compliance profile is ready!</h2>
-          <p>Generating your personalized checklist...</p>
-          <div className="success-loading-bar">
-            <div className="success-loading-fill" style={{ width: `${loadProgress}%` }} />
-          </div>
+          {error ? (
+            <>
+              <div className="success-checkmark" style={{ color: 'var(--danger, #c0392b)' }}>
+                <AlertTriangle size={64} />
+              </div>
+              <h2>Your profile is saved on this device</h2>
+              <p>{error}</p>
+              <div className="step-actions" style={{ marginTop: 20 }}>
+                <button className="btn btn-ghost" onClick={() => setShowSuccess(false)}>
+                  Back to the form
+                </button>
+                <div style={{ flex: 1 }} />
+                <button className="btn btn-primary" onClick={() => navigate('/dashboard')}>
+                  Continue anyway
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="success-checkmark">
+                <CheckCircle2 size={64} />
+              </div>
+              <h2>Setting up your compliance profile</h2>
+              <p>{statusLine || 'Working on this device...'}</p>
+              <div className="success-loading-bar">
+                <div className="success-loading-fill" style={{ width: `${loadProgress}%` }} />
+              </div>
+            </>
+          )}
         </div>
       </div>
     );
@@ -93,15 +173,32 @@ export default function RegisterPage() {
 
         <ProgressBar currentStep={step} />
 
-        {/* ---- Step 1: Credentials ---- */}
+        {/* ---- Step 1: Who you are (no credentials) ---- */}
         {step === 1 && (
           <div className="step-content animate-fade-in">
-            <h2 className="step-heading">Create Your Account</h2>
-            <p className="step-sub">Let's start with your login credentials</p>
+            <h2 className="step-heading">Set Up On This Device</h2>
+            <p className="step-sub">
+              There is no account and no password. Normify keeps your compliance
+              profile on this device.
+            </p>
+
+            <div className="privacy-callout">
+              <ShieldCheck size={20} />
+              <div>
+                <strong>Why there is nothing to sign in to</strong>
+                <p>
+                  Your company details never reach our server, so there is no
+                  account for anyone to break into and no password for you to
+                  remember. Everything below is written to this browser's local
+                  storage. You can export it to move devices, or erase it
+                  completely from the profile page.
+                </p>
+              </div>
+            </div>
 
             <div className="form-grid">
               <div className="input-group">
-                <label>Full Name</label>
+                <label>Your Name <span className="optional-tag">(Optional)</span></label>
                 <input
                   className="input-field"
                   type="text"
@@ -111,7 +208,7 @@ export default function RegisterPage() {
                 />
               </div>
               <div className="input-group">
-                <label>Email Address</label>
+                <label>Email Address <span className="optional-tag">(Optional)</span></label>
                 <input
                   className="input-field"
                   type="email"
@@ -120,50 +217,32 @@ export default function RegisterPage() {
                   onChange={(e) => update('email', e.target.value)}
                 />
               </div>
-              <div className="input-group">
-                <label>Password</label>
-                <div className="input-wrapper">
-                  <input
-                    className="input-field"
-                    type={showPassword ? 'text' : 'password'}
-                    placeholder="Min. 8 characters"
-                    value={form.password}
-                    onChange={(e) => update('password', e.target.value)}
-                  />
-                  <button
-                    type="button"
-                    className="toggle-password"
-                    onClick={() => setShowPassword(!showPassword)}
-                  >
-                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
-                </div>
-              </div>
-              <div className="input-group">
-                <label>Confirm Password</label>
-                <div className="input-wrapper">
-                  <input
-                    className={`input-field ${passwordsMismatch ? 'error' : ''}`}
-                    type={showConfirm ? 'text' : 'password'}
-                    placeholder="Re-enter your password"
-                    value={form.confirmPassword}
-                    onChange={(e) => update('confirmPassword', e.target.value)}
-                  />
-                  <button
-                    type="button"
-                    className="toggle-password"
-                    onClick={() => setShowConfirm(!showConfirm)}
-                  >
-                    {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
-                </div>
-                {passwordsMismatch && (
-                  <span className="field-error">Passwords do not match</span>
-                )}
-                {passwordsMatch && (
-                  <span className="field-success">Passwords match ✓</span>
-                )}
-              </div>
+            </div>
+
+            <div className="toggle-container" style={{ marginTop: 8 }}>
+              <label>
+                Email me category digests
+                <span className="toggle-hint">
+                  The only thing that would leave this device: your email and the
+                  category names you pick. Never your company details.
+                </span>
+              </label>
+              <label className="toggle-switch">
+                <input
+                  type="checkbox"
+                  checked={form.emailOptIn}
+                  onChange={(e) => update('emailOptIn', e.target.checked)}
+                />
+                <span className="toggle-slider" />
+              </label>
+            </div>
+
+            <div className="info-box" style={{ marginTop: '16px' }}>
+              <Info size={18} />
+              <span>
+                Leave both fields blank if you prefer. The checklist works
+                entirely without them.
+              </span>
             </div>
           </div>
         )}
@@ -243,7 +322,24 @@ export default function RegisterPage() {
 
             <div className="info-box" style={{ marginTop: '20px' }}>
               <Info size={18} />
-              <span>Your company type is the most important field — it determines which MCA filings, labour laws, and tax obligations apply to you.</span>
+              <span>
+                Company type is the single strongest filter in the rule engine:
+                India's compliance landscape is structured around entity type,
+                so a Pvt Ltd and an LLP owe different filings on different dates.
+              </span>
+            </div>
+
+            <div className="privacy-callout subtle">
+              <ShieldCheck size={18} />
+              <div>
+                <p>
+                  Company name, CIN and GSTIN are stored on this device for
+                  display only. They are excluded from every outbound request by
+                  an allowlist, and a second check blocks any request that
+                  contains them. You can see exactly what gets sent on any
+                  checklist item.
+                </p>
+              </div>
             </div>
           </div>
         )}
@@ -293,38 +389,69 @@ export default function RegisterPage() {
             <div className="toggles-section">
               <h3 className="toggles-heading">Applicable Registrations</h3>
               <div className="toggle-container">
-                <label>Has GST Registration</label>
+                <label>
+                  GST registered
+                  <span className="toggle-hint">
+                    Turns on the GSTR-1, GSTR-3B and annual return obligations
+                  </span>
+                </label>
                 <label className="toggle-switch">
                   <input type="checkbox" checked={form.hasGST} onChange={(e) => update('hasGST', e.target.checked)} />
                   <span className="toggle-slider" />
                 </label>
               </div>
               <div className="toggle-container">
-                <label>Has FSSAI License</label>
+                <label>
+                  Holds an FSSAI licence
+                  <span className="toggle-hint">
+                    Turns on licence renewal, Form D1, labelling and hygiene rules
+                  </span>
+                </label>
                 <label className="toggle-switch">
                   <input type="checkbox" checked={form.hasFSSAI} onChange={(e) => update('hasFSSAI', e.target.checked)} />
                   <span className="toggle-slider" />
                 </label>
               </div>
               <div className="toggle-container">
-                <label>Has Import/Export Operations</label>
+                <label>
+                  Imports or Exports Food
+                  <span className="toggle-hint">
+                    Triggers the FSSAI import clearance and FICS requirements
+                  </span>
+                </label>
                 <label className="toggle-switch">
                   <input type="checkbox" checked={form.hasImportExport} onChange={(e) => update('hasImportExport', e.target.checked)} />
                   <span className="toggle-slider" />
                 </label>
               </div>
-              <div className="toggle-container">
-                <label>Has RBI-Regulated Activities</label>
-                <label className="toggle-switch">
-                  <input type="checkbox" checked={form.hasRBI} onChange={(e) => update('hasRBI', e.target.checked)} />
-                  <span className="toggle-slider" />
-                </label>
-              </div>
             </div>
+
+            {form.hasFSSAI && (
+              <div className="input-group" style={{ marginTop: '16px' }}>
+                <label>
+                  FSSAI Licence Expiry Date{' '}
+                  <span className="optional-tag">(Optional)</span>
+                </label>
+                <input
+                  className="input-field"
+                  type="date"
+                  value={form.fssaiLicenceExpiry}
+                  onChange={(e) => update('fssaiLicenceExpiry', e.target.value)}
+                />
+                <span className="field-hint">
+                  Renewal must be applied for 30 days before expiry. Without this
+                  date we can flag the obligation but not the deadline.
+                </span>
+              </div>
+            )}
 
             <div className="info-box" style={{ marginTop: '16px' }}>
               <Info size={18} />
-              <span>We store employee count and turnover as ranges only — not exact figures — to protect your financial privacy.</span>
+              <span>
+                Headcount and turnover are stored as ranges, never exact figures.
+                The rule engine only needs the range to decide which statutory
+                thresholds you cross, and the range stays on this device.
+              </span>
             </div>
           </div>
         )}
@@ -411,8 +538,13 @@ export default function RegisterPage() {
             </button>
           )}
           <div style={{ flex: 1 }} />
-          <button className="btn btn-primary" onClick={nextStep}>
-            {step === 4 ? 'Complete Registration' : 'Next'}
+          <button
+            className="btn btn-primary"
+            onClick={nextStep}
+            disabled={!canProceed()}
+            title={canProceed() ? '' : 'Fill the required fields to continue'}
+          >
+            {step === 4 ? 'Generate My Checklist' : 'Next'}
             {step < 4 && <ChevronRight size={18} />}
           </button>
         </div>

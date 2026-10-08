@@ -10,17 +10,18 @@ Pipeline role:
   Stage 04: Urgency Scoring    (urgency.py)
 
 Training data:
-  backend/pipeline/training_data_clean.json
-  (10,295 samples, preprocessed by scripts/preprocess_training_data.py)
+  backend/pipeline/training_set_india.json, the same Indian corpus the
+  TF-IDF baseline trains on (rulebook views + scraped FSSAI/CBIC/MCA
+  circulars; build with python pipeline/build_training_set.py). The old
+  training_data_clean.json was US Federal Register text and is no longer used.
 
-Labels (8 categories):
-  tax_compliance, environmental, corporate_governance,
-  data_privacy, labour_law, cybersecurity, anti_corruption,
-  financial_reporting
+Labels: the app's own categories (tfidf_classifier.LABEL_NAMES)
+  food_safety, tax_compliance, mca_filings, other
 
 Design decisions:
-  - Weighted cross-entropy loss to handle ~10x class imbalance
-    (financial_reporting: 305 samples vs tax_compliance: 3,047)
+  - Train/val split is grouped by rule id, like the TF-IDF evaluation, so
+    paraphrases of one rule never sit on both sides and inflate accuracy
+  - Weighted cross-entropy loss for the uneven class sizes
   - max_length=256 tokens (legal chunks are 90-150 words median;
     512 wastes memory/speed with no accuracy gain on this data)
   - Local model checkpoint preferred over Hub (offline-capable)
@@ -54,7 +55,6 @@ from sklearn.utils.class_weight import compute_class_weight
 
 # ── Paths ──────────────────────────────────────────────────────────────────────
 _BASE          = Path(__file__).parent
-TRAINING_DATA  = _BASE / "training_data_clean.json"   # preprocessed
 MODEL_DIR      = _BASE / "bert_model"                 # fine-tuned output
 LOCAL_BASE_DIR = _BASE / "models" / "distilbert-base-uncased"  # pre-downloaded
 HUB_MODEL_NAME = "distilbert-base-uncased"
@@ -72,30 +72,15 @@ def _base_model_path() -> str:
 
 # ── Category definitions ───────────────────────────────────────────────────────
 # Order matters: index = label_id in the fine-tuned model
-CATEGORIES = [
-    "tax_compliance",
-    "environmental",
-    "corporate_governance",
-    "data_privacy",
-    "labour_law",
-    "cybersecurity",
-    "anti_corruption",
-    "financial_reporting",
-]
+sys.path.insert(0, str(_BASE.parent))
+from pipeline.tfidf_classifier import LABEL_NAMES, _load_corpus  # noqa: E402
+
+CATEGORIES = list(LABEL_NAMES)
 
 LABEL2ID: Dict[str, int] = {cat: i for i, cat in enumerate(CATEGORIES)}
 ID2LABEL: Dict[int, str] = {i: cat for i, cat in enumerate(CATEGORIES)}
 
-CATEGORY_LABELS: Dict[str, str] = {
-    "tax_compliance":       "Tax & GST Compliance",
-    "environmental":        "Environmental / Food Safety",
-    "corporate_governance": "Corporate Governance",
-    "data_privacy":         "Data Privacy & Protection",
-    "labour_law":           "Labour & Employment Law",
-    "cybersecurity":        "Cybersecurity & IT Compliance",
-    "anti_corruption":      "Anti-Corruption & AML",
-    "financial_reporting":  "Financial Reporting & Disclosure",
-}
+CATEGORY_LABELS: Dict[str, str] = LABEL_NAMES
 
 NUM_LABELS = len(CATEGORIES)
 
@@ -159,13 +144,10 @@ def compute_metrics(pred):
 
 # ── Training ───────────────────────────────────────────────────────────────────
 
-def train(epochs: int = 3, batch_size: int = None, verbose: bool = True) -> None:
+def train(epochs: int = 10, batch_size: int = None, verbose: bool = True) -> None:
     """
-    Fine-tune DistilBERT on training_data_clean.json.
-
-    Auto-detects GPU vs CPU and adjusts settings accordingly:
-      GPU (CUDA):  batch=32, fp16=True  → ~6-10 min  on RTX 3050 Ti
-      CPU (16c):   batch=16, fp16=False → ~1.5-2 hrs
+    Fine-tune DistilBERT on training_set_india.json. A few hundred rows, so
+    a few minutes on CPU; early stopping cuts the 10 epochs short.
     """
     use_gpu = torch.cuda.is_available()
     if batch_size is None:
@@ -173,28 +155,14 @@ def train(epochs: int = 3, batch_size: int = None, verbose: bool = True) -> None
     if verbose:
         device_name = torch.cuda.get_device_name(0) if use_gpu else "CPU"
         print(f"[BERT] Device: {device_name}  |  batch_size={batch_size}  |  fp16={use_gpu}")
-    if not TRAINING_DATA.exists():
-        raise FileNotFoundError(
-            f"Training data not found: {TRAINING_DATA}\n"
-            "Run: python scripts/preprocess_training_data.py"
-        )
 
-    if verbose:
-        print(f"\n[BERT] Loading training data: {TRAINING_DATA.name}")
-
-    with open(TRAINING_DATA, encoding="utf-8") as f:
-        data = json.load(f)
-
-    # Filter to known labels only (safety guard)
-    data = [d for d in data if d.get("label") in LABEL2ID]
-
-    texts  = [d["text"] for d in data]
-    labels = [LABEL2ID[d["label"]] for d in data]
+    texts, label_names, groups = _load_corpus()
+    labels = [LABEL2ID[l] for l in label_names]
 
     if verbose:
         from collections import Counter
-        counts = Counter(d["label"] for d in data)
-        print(f"[BERT] Samples: {len(data):,}  Labels: {len(counts)}")
+        counts = Counter(label_names)
+        print(f"[BERT] Samples: {len(texts):,}  Labels: {len(counts)}")
         for lbl, cnt in sorted(counts.items(), key=lambda x: -x[1]):
             print(f"       {lbl:<30s} {cnt:>5,}")
 
@@ -210,9 +178,13 @@ def train(epochs: int = 3, batch_size: int = None, verbose: bool = True) -> None
             print(f"       {ID2LABEL[idx]:<30s} {w:.3f}")
 
     # ── Train / val split ──────────────────────────────────────────────────
-    train_texts, val_texts, train_labels, val_labels = train_test_split(
-        texts, labels, test_size=0.15, random_state=42, stratify=labels
-    )
+    from sklearn.model_selection import GroupShuffleSplit
+    train_idx, val_idx = next(GroupShuffleSplit(n_splits=1, test_size=0.2, random_state=42)
+                              .split(texts, labels, groups))
+    train_texts  = [texts[i] for i in train_idx]
+    val_texts    = [texts[i] for i in val_idx]
+    train_labels = [labels[i] for i in train_idx]
+    val_labels   = [labels[i] for i in val_idx]
     if verbose:
         print(f"\n[BERT] Train: {len(train_texts):,}  Val: {len(val_texts):,}")
 
@@ -244,7 +216,7 @@ def train(epochs: int = 3, batch_size: int = None, verbose: bool = True) -> None
     )
 
     # ── Training arguments ─────────────────────────────────────────────────
-    warmup_steps = max(50, (len(train_dataset) // batch_size) // 10)
+    warmup_steps = max(1, (len(train_dataset) // batch_size) * epochs // 10)
     training_args = TrainingArguments(
         output_dir=str(_BASE / "results"),
         num_train_epochs=epochs,
@@ -273,7 +245,7 @@ def train(epochs: int = 3, batch_size: int = None, verbose: bool = True) -> None
         eval_dataset=val_dataset,
         compute_metrics=compute_metrics,
         class_weights=class_weights,
-        callbacks=[EarlyStoppingCallback(early_stopping_patience=2)],
+        callbacks=[EarlyStoppingCallback(early_stopping_patience=3)],
     )
 
     if verbose:
@@ -307,7 +279,7 @@ def _get_pipeline():
     if _INFERENCE_PIPELINE is None:
         if not MODEL_DIR.exists():
             print("[BERT] No fine-tuned model found. Training now...")
-            train(epochs=3, verbose=True)
+            train(verbose=True)
         _INFERENCE_PIPELINE = hf_pipeline(
             "text-classification",
             model=str(MODEL_DIR),
@@ -364,4 +336,4 @@ if __name__ == "__main__":
     if MODEL_DIR.exists():
         shutil.rmtree(MODEL_DIR)
         print(f"[BERT] Removed old model at {MODEL_DIR}")
-    train(epochs=3, verbose=True)
+    train(verbose=True)

@@ -6,7 +6,7 @@ import {
 import Navbar from '../components/Navbar';
 import {
   REGULATORY_BODIES, LANDING_STATS, COMPARISON_ROWS,
-} from '../data/mockData';
+} from '../data/referenceData';
 import './LandingPage.css';
 
 const STEPS = [
@@ -166,7 +166,7 @@ export default function LandingPage() {
             <a href="#top">Home</a>
             <a href="#how-it-works">Features</a>
             <a href="#how-it-works">How It Works</a>
-            <Link to="/login">Login</Link>
+            <Link to="/register">Get Started</Link>
           </div>
 
           <div className="footer-disclaimer">

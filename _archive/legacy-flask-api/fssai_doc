@@ -1,0 +1,6 @@
+Notice for Comments → /cms/notice-for-comments.php
+Draft Notifications → /cms/draft-notification.php
+Gazette Notifications → /cms/gazette-notification.php + pagination
+Ordinary Notifications → /cms/ordinary-notification.php
+WTO TBT Notifications → /cms/wto-tbt-notification.php
+WTO SPS Notifications → /cms/wto-sps-notification.php

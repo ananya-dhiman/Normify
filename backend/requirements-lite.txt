@@ -1,0 +1,42 @@
+# Normify backend, minimal install.
+#
+# This is the recommended file. It contains everything needed to run the app
+# end to end and omits the ~2 GB machine-learning stack, which the ingestion
+# pipeline degrades gracefully without (it falls back to the rulebook-keyword
+# classifier and the extractive summariser, and prints a warning saying so).
+#
+#   pip install -r requirements-lite.txt
+#
+# Versions are floors, not exact pins, so pip picks a release with a prebuilt
+# wheel for whatever Python you have. Exact pins are what caused compilation
+# failures on Python 3.13, where older releases have no Windows wheel and pip
+# tried to build lxml and pydantic-core from source.
+
+# --- Web layer -----------------------------------------------------------
+fastapi>=0.115
+uvicorn[standard]>=0.32
+pydantic[email]>=2.9          # 2.9+ ships cp313 wheels; 2.6 does not
+sqlalchemy>=2.0.36
+python-dotenv>=1.0
+httpx>=0.27
+
+# --- Scraping ------------------------------------------------------------
+requests>=2.32
+beautifulsoup4>=4.12
+lxml>=5.3                     # 5.3 is the first release with cp313 wheels
+pdfplumber>=0.11.4
+selenium>=4.25                # FSSAI, MCA, CBIC and GST all render in JS
+truststore>=0.9               # use the OS trust store: cbic.gov.in serves an
+                              # incomplete certificate chain, which a browser
+                              # repairs and Python's bundled CA list cannot
+webdriver-manager>=4.0
+
+# --- Classifier and scheduler ------------------------------------------
+# scikit-learn and joblib power the TF-IDF baseline (pipeline/
+# tfidf_classifier.py), which is the Evaluation 1 classifier and the only one
+# trained on Indian regulatory text. Small compared to torch and worth having.
+# APScheduler runs the daily crawl without a message broker; see scheduler.py
+# for why it replaced Celery and Redis.
+scikit-learn>=1.5.2
+joblib>=1.4
+APScheduler>=3.10

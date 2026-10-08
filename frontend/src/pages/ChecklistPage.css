@@ -70,6 +70,13 @@
   font-weight: 600;
 }
 
+/* Muted rather than coloured: it completes the arithmetic without competing
+   with pending and completed, which are the two the user acts on. */
+.summary-na {
+  color: var(--color-text-muted, #6b7280);
+  font-weight: 600;
+}
+
 /* ---- Checklist Items ---- */
 .checklist-items {
   display: flex;

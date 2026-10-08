@@ -1,23 +1,38 @@
-import { useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { NavLink } from 'react-router-dom';
 import {
-  Scale, LayoutDashboard, CheckSquare, FileText,
-  User, Bell, Menu, X
+  Scale, LayoutDashboard, CheckSquare, User, Menu, X, ShieldCheck,
 } from 'lucide-react';
-import { MOCK_COMPANY, MOCK_USER } from '../data/mockData';
+import { getProfile } from '../database/localDb';
 import './Sidebar.css';
 
+// Only routes that exist. The previous version linked two nav items to "#",
+// which rendered as enabled controls that did nothing when clicked.
 const NAV_ITEMS = [
   { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { to: '/checklist', icon: CheckSquare, label: 'My Checklist' },
-  { to: '#', icon: FileText, label: 'All Circulars' },
   { to: '/profile', icon: User, label: 'My Profile' },
-  { to: '#', icon: Bell, label: 'Notifications' },
 ];
 
 export default function Sidebar() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const location = useLocation();
+  const [profile, setProfile] = useState(null);
+
+  useEffect(() => {
+    getProfile().then(setProfile).catch(() => setProfile(null));
+  }, []);
+
+  const initials = (profile?.companyName || profile?.fullName || 'N')
+    .split(' ')
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+
+  const shortType = (() => {
+    const m = (profile?.companyType || '').match(/\(([^)]+)\)/);
+    return m ? m[1] : profile?.companyType || '';
+  })();
 
   return (
     <>
@@ -43,10 +58,14 @@ export default function Sidebar() {
         </div>
 
         <div className="sidebar-user">
-          <div className="user-avatar">{MOCK_USER.initials}</div>
+          <div className="user-avatar">{initials}</div>
           <div className="user-info">
-            <span className="user-company">{MOCK_COMPANY.name}</span>
-            <span className="user-meta">{MOCK_COMPANY.typeShort} • {MOCK_COMPANY.state}</span>
+            <span className="user-company">
+              {profile?.companyName || 'Set up your profile'}
+            </span>
+            <span className="user-meta">
+              {[shortType, profile?.state].filter(Boolean).join(' • ') || 'Local device'}
+            </span>
           </div>
         </div>
 
@@ -66,7 +85,10 @@ export default function Sidebar() {
           ))}
         </nav>
 
-        
+        <div className="sidebar-footer">
+          <ShieldCheck size={14} />
+          <span>Your data stays on this device</span>
+        </div>
       </aside>
     </>
   );

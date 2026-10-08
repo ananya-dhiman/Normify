@@ -1,387 +1,428 @@
 """
-fssai_scraper.py — Scraper for FSSAI Notifications (fssai.gov.in)
+fssai_scraper.py — Scraper for FSSAI notifications (fssai.gov.in)
 
-Scrapes all 6 official notification categories from static /cms/ pages:
-  1. Notice for Comments    → /cms/notice-for-comments.php
-  2. Draft Notifications    → /cms/draft-notification.php
-  3. Gazette Notifications  → /cms/gazette-notification.php
-  4. Ordinary Notifications → /cms/ordinary-notification.php
-  5. WTO TBT Notifications  → /cms/wto-tbt-notification.php
-  6. WTO SPS Notifications  → /cms/wto-sps-notification.php
+Why this needs a browser
+------------------------
+FSSAI rebuilt its site. The old `/cms/*.php` listing URLs now return roughly
+3 KB containing a page title and a viewport tag, with no notifications in the
+markup at all, while a browser visiting the same URL shows a full list. The
+documents exist and are indexed by search engines, but the server does not put
+them in the HTML it hands to a plain HTTP client.
 
-Extraction strategy (all pages are static HTML — no Selenium required):
-  - Parse ♦ bullet rows: title text + [Uploaded on : DD-MM-YYYY]
-  - Find the adjacent PDF download link
-  - Download and extract PDF text via BaseScraper.fetch_pdf_text()
-  - Fallback: raw_text = title if PDF unavailable
+That means no amount of selector fixing helps: the content never arrives.
+The previous version of this file used requests plus BeautifulSoup and looked
+for U+2666 diamond bullets, and after the redesign it reported
+"0 items found" on every category with no indication of why.
 
-Pagination:
-  - Gazette page uses /notifications.php?pages=N (up to 19 pages)
-  - Other pages are single-page lists
-  - MAX_PAGES controls how many pages to fetch (default 2 ≈ 50 items)
+So this version drives a real headless Chrome, waits for the listing to
+render, and hands the resulting DOM to `fssai_parse.parse_listing`, which is
+layout-agnostic and unit-tested against four different markup shapes.
 
-Legal: FSSAI food safety standards are public regulatory documents.
+Diagnosing it when it breaks again
+----------------------------------
+Run the module directly to see what the browser actually received:
+
+    python scrapers/fssai_scraper.py                 # probe, print a report
+    python scrapers/fssai_scraper.py --dump          # also save the HTML
+
+The rendered HTML lands in backend/diagnostics/, which is the thing to look
+at first. A scraper that cannot say why it found nothing is the real defect.
+
+Requirements
+------------
+selenium>=4.25 and Chrome or Chromium installed. Selenium 4.6+ resolves the
+driver itself, so no chromedriver download is needed. If Selenium or a
+browser is missing, this raises on import of the driver and the registry in
+scrapers/__init__.py records it as unavailable rather than crashing the app.
+
+Legal: FSSAI notifications are public regulatory documents. A polite delay is
+kept between page loads.
 """
+from __future__ import annotations
 
-import re
+import sys
 import time
-from datetime import datetime
-from bs4 import BeautifulSoup
+from datetime import datetime, timezone
+from pathlib import Path
 
-from scrapers.base_scraper import BaseScraper, RawUpdate
+# Running this file directly puts backend/scrapers on sys.path, not backend,
+# so the absolute "scrapers.*" imports below would fail. Fix the path before
+# those imports rather than after them, which is where this bootstrap has to
+# live even though it reads oddly at the top of a module.
+if __package__ in (None, ""):  # executed as a script, not imported
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from scrapers.base_scraper import BaseScraper, RawUpdate  # noqa: E402
+from scrapers.fssai_parse import parse_listing, summarise_parse  # noqa: E402
 
-# How many paginated pages to fetch per source (each page ≈ 15-25 items).
-# Set to None to fetch all available pages (slow — up to 19 pages for gazette).
+DIAGNOSTICS_DIR = Path(__file__).parent.parent / "diagnostics"
+
+# How many paginated pages to fetch per category. Each page is roughly 15-25
+# entries, and each page load costs a browser render plus a polite delay.
 MAX_PAGES = 2
+
+# Seconds to wait for the listing to appear before giving up on a page.
+RENDER_TIMEOUT = 25
+
+# Path suffixes and segments that mark a link as a document worth downloading.
+DOCUMENT_SUFFIXES = (".pdf", ".doc", ".docx")
+DOCUMENT_SEGMENTS = ("/upload/", "/docs/", "/cms/")
+
+
+def _looks_like_document(url: str) -> bool:
+    """
+    True if the URL points at a downloadable document.
+
+    The query string has to come off before the suffix is tested. FSSAI
+    appends a CSRF token to every document link, so a real URL looks like
+
+        /docs/food-law/Notification%20dt%2018.09.2026.pdf?csrt=3071907672
+
+    and a plain endswith(".pdf") returns False for all of them. That is a
+    silent failure of the worst kind: the scraper skipped every document
+    before attempting a single download, and reported "extracted text from
+    0/30", which reads like a download or parsing problem. Nothing had been
+    downloaded at all.
+    """
+    from scrapers.listing_parse import is_fetchable_document
+
+    # The implementation moved to listing_parse when MCA turned out to name
+    # its documents in the query string rather than the path. This stays as
+    # the FSSAI-facing name so the scraper and its tests keep reading
+    # naturally.
+    return is_fetchable_document(url)
 
 
 class FSSAIScraper(BaseScraper):
     SOURCE_NAME = "FSSAI"
-    BASE_URL = "https://www.fssai.gov.in"
+    BASE_URL = "https://fssai.gov.in"
 
-    # All 6 official notification sources on the FSSAI portal.
-    # Each maps a human-readable label → (cms_url, paginated_base_url_or_None)
-    NOTIFICATION_SOURCES = {
-        "Notice for Comments": (
-            "https://www.fssai.gov.in/cms/notice-for-comments.php",
-            "https://www.fssai.gov.in/notifications.php?notification=notice-for-comments&pages={page}",
-        ),
-        "Draft Notifications": (
-            "https://www.fssai.gov.in/cms/draft-notification.php",
-            "https://www.fssai.gov.in/notifications.php?notification=draft-notification&pages={page}",
-        ),
-        "Gazette Notifications": (
-            "https://www.fssai.gov.in/cms/gazette-notification.php",
-            "https://www.fssai.gov.in/notifications.php?pages={page}",
-        ),
-        "Ordinary Notifications": (
-            "https://www.fssai.gov.in/cms/ordinary-notification.php",
-            "https://www.fssai.gov.in/notifications.php?notification=ordinary-notification&pages={page}",
-        ),
-        "WTO TBT Notifications": (
-            "https://www.fssai.gov.in/cms/wto-tbt-notification.php",
-            None,  # single-page listing
-        ),
-        "WTO SPS Notifications": (
-            "https://www.fssai.gov.in/cms/wto-sps-notification.php",
-            None,  # single-page listing
-        ),
-    }
+    # The rebuilt site is a React app served at /food-law/notifications.
+    # The unfiltered listing already mixes gazette, draft, ordinary and
+    # notice-for-comments entries in date order (1,350 of them as of
+    # September 2026), so there is no need to walk categories separately:
+    # one listing, newest first, is exactly what an incremental crawl wants.
+    LISTING_PATH = "/food-law/notifications"
 
-    def scrape(self) -> list[RawUpdate]:
+    # Rows per render. The page offers 10, 25, 50 and 100 in a select; asking
+    # for 100 turns four page loads into one.
+    ENTRIES_PER_PAGE = "100"
+
+    def __init__(self, fetch_pdfs: bool = True, dump: bool = False,
+                 max_items: int | None = None) -> None:
+        self.fetch_pdfs = fetch_pdfs
+        self.dump = dump
+        # Applied before PDF text extraction, not after. The listing returns
+        # 97 entries in one render, and enriching all of them to then keep 20
+        # means 77 pointless downloads from a government server.
+        self.max_items = max_items
+        self._driver = None
+
+    # ------------------------------------------------------------ browser --
+
+    def _start_browser(self):
         """
-        Scrape all 6 FSSAI notification categories and return combined results.
-        """
-        all_results: list[RawUpdate] = []
-
-        for label, (cms_url, paginated_url_template) in self.NOTIFICATION_SOURCES.items():
-            print(f"[FSSAI] Scraping '{label}'...")
-            try:
-                items = self._scrape_source(label, cms_url, paginated_url_template)
-                all_results.extend(items)
-                print(f"[FSSAI] '{label}': {len(items)} items found.")
-            except Exception as e:
-                print(f"[FSSAI] Error scraping '{label}': {e}")
-            time.sleep(2)  # polite delay between sources
-
-        print(f"[FSSAI] Total items scraped: {len(all_results)}")
-        return all_results
-
-    # ------------------------------------------------------------------
-    # Internal scraping helpers
-    # ------------------------------------------------------------------
-
-    def _scrape_source(
-        self,
-        label: str,
-        cms_url: str,
-        paginated_url_template: str | None,
-    ) -> list[RawUpdate]:
-        """
-        Fetch and parse a notification listing page.
-        If paginated_url_template is provided, also fetches pages 2..MAX_PAGES.
-        """
-        results: list[RawUpdate] = []
-
-        # Always fetch the primary /cms/ URL (page 1)
-        resp = self.safe_get(cms_url)
-        if resp:
-            items = self._parse_notification_page(resp.text, label)
-            results.extend(items)
-
-        # Fetch additional paginated pages if available
-        if paginated_url_template and MAX_PAGES and MAX_PAGES > 1:
-            for page_num in range(2, MAX_PAGES + 1):
-                paginated_url = paginated_url_template.format(page=page_num)
-                time.sleep(1)
-                resp = self.safe_get(paginated_url)
-                if resp:
-                    items = self._parse_notification_page(resp.text, label)
-                    if not items:
-                        break  # no more content on this page
-                    results.extend(items)
-
-        # Enrich results with PDF text (sequential with polite delay)
-        enriched: list[RawUpdate] = []
-        for item in results:
-            enriched.append(self._enrich_with_pdf(item))
-            time.sleep(0.5)
-
-        return enriched
-
-    def _parse_notification_page(self, html: str, label: str) -> list[RawUpdate]:
-        """
-        Parse a FSSAI notification listing page and extract RawUpdate items.
-
-        The FSSAI page structure for notification entries looks like:
-
-            April  2026
-            ♦ Title of the notification  [Uploaded on : 13-04-2026]
-              <a href="/upload/notifications/.../file.pdf">Download [0.73 MB]</a>
-
-        We identify entries by the ♦ diamond bullet (U+2666) in text nodes,
-        then extract the title, date, and adjacent PDF download link.
-        """
-        soup = BeautifulSoup(html, "html.parser")
-        results: list[RawUpdate] = []
-
-        # Date pattern: [Uploaded on : DD-MM-YYYY]
-        date_re = re.compile(
-            r"\[Uploaded\s+on\s*:\s*(\d{2}-\d{2}-\d{4})\]", re.IGNORECASE
-        )
-
-        # Strategy 1: walk all text nodes containing '♦'
-        # Each such node contains the title + upload date
-        seen_urls: set[str] = set()
-
-        for element in soup.find_all(string=re.compile(r"♦|&#9830;")):
-            raw = element.strip()
-            if not raw:
-                continue
-
-            # Clean up the title: remove ♦, the date tag, and excess whitespace
-            date_match = date_re.search(raw)
-            date_str = date_match.group(1) if date_match else ""
-
-            title = date_re.sub("", raw)
-            title = title.replace("♦", "").strip()
-            title = re.sub(r"\s+", " ", title)
-
-            if not title or len(title) < 6:
-                continue
-
-            # Find the nearest <a href="...pdf"> link — look in parent and siblings
-            pdf_url = self._find_pdf_link_near(element)
-
-            if pdf_url and pdf_url in seen_urls:
-                continue  # skip duplicates (pages often render the same link twice)
-
-            if pdf_url:
-                seen_urls.add(pdf_url)
-
-            results.append(
-                RawUpdate(
-                    title=title[:300],
-                    url=pdf_url or self.BASE_URL,
-                    source=f"{self.SOURCE_NAME}_{label.replace(' ', '_')}",
-                    raw_text=title,   # will be replaced by PDF text in _enrich_with_pdf
-                    scraped_at=datetime.utcnow(),
-                    date_str=date_str,
-                )
-            )
-
-        # Strategy 2: fallback — find all PDF links with a meaningful title
-        # (covers pages where ♦ bullets are rendered differently)
-        if not results:
-            results = self._fallback_parse_pdf_links(soup, label, seen_urls)
-
-        return results
-
-    def _find_pdf_link_near(self, element) -> str | None:
-        """
-        Given a BeautifulSoup NavigableString, find the nearest PDF download link.
-
-        FSSAI gazette DOM structure (confirmed):
-            <p>
-              <strong>♦ Gazette Notification... [Uploaded on : DD-MM-YYYY]</strong>
-            </p>
-            <ul>
-              <li><a href="/upload/notifications/.../file.pdf">Download [X MB]</a></li>
-            </ul>
-
-        So the PDF link is in a sibling of the *grandparent* (<strong>'s parent is <p>,
-        <p>'s sibling is <ul>). We walk up ancestor levels and check siblings at each.
-        Returns the absolute PDF URL or None.
-        """
-        # Build a list of ancestors to try: parent, grandparent, great-grandparent
-        ancestors = []
-        node = element.parent
-        for _ in range(4):
-            if node is None:
-                break
-            ancestors.append(node)
-            node = node.parent
-
-        for ancestor in ancestors:
-            # Check within the ancestor itself
-            pdf_link = ancestor.find("a", href=re.compile(r"\.pdf", re.IGNORECASE))
-            if pdf_link and pdf_link.get("href"):
-                return self._abs_url(pdf_link["href"])
-
-            # Check next siblings of the ancestor (up to 5)
-            sibling = ancestor.find_next_sibling()
-            for _ in range(5):
-                if sibling is None:
-                    break
-                if hasattr(sibling, "find"):
-                    pdf_link = sibling.find("a", href=re.compile(r"\.pdf", re.IGNORECASE))
-                    if pdf_link and pdf_link.get("href"):
-                        return self._abs_url(pdf_link["href"])
-                    # sibling itself might be the <a>
-                    if getattr(sibling, "name", None) == "a":
-                        href = sibling.get("href", "")
-                        if re.search(r"\.pdf", href, re.IGNORECASE):
-                            return self._abs_url(href)
-                sibling = sibling.find_next_sibling()
-
-        return None
-
-    def _fallback_parse_pdf_links(
-        self, soup: BeautifulSoup, label: str, seen_urls: set
-    ) -> list[RawUpdate]:
-        """
-        Last-resort parser: collect all PDF anchor tags with a meaningful title.
-        Used when the ♦ bullet strategy finds nothing (page structure changed).
-        """
-        results = []
-        date_re = re.compile(
-            r"\[Uploaded\s+on\s*:\s*(\d{2}-\d{2}-\d{4})\]", re.IGNORECASE
-        )
-
-        for link in soup.find_all("a", href=re.compile(r"\.pdf", re.IGNORECASE)):
-            href = link.get("href", "")
-            if not href:
-                continue
-
-            pdf_url = self._abs_url(href)
-            if pdf_url in seen_urls:
-                continue
-            seen_urls.add(pdf_url)
-
-            # Try to find the title in the surrounding context
-            title = ""
-            date_str = ""
-
-            # Walk up the DOM looking for sibling text with a ♦ bullet or date
-            for ancestor in [link.parent, getattr(link.parent, "parent", None)]:
-                if ancestor is None:
-                    continue
-                ancestor_text = ancestor.get_text(separator=" ", strip=True)
-                date_match = date_re.search(ancestor_text)
-                if date_match:
-                    date_str = date_match.group(1)
-                raw_title = date_re.sub("", ancestor_text)
-                raw_title = raw_title.replace("♦", "").replace("Download", "").strip()
-                raw_title = re.sub(r"\s+", " ", raw_title)
-                if len(raw_title) > 10:
-                    title = raw_title[:300]
-                    break
-
-            if not title:
-                # Use the filename as a last resort
-                title = href.split("/")[-1].replace("%20", " ").replace(".pdf", "")
-
-            if len(title) < 6:
-                continue
-
-            results.append(
-                RawUpdate(
-                    title=title,
-                    url=pdf_url,
-                    source=f"{self.SOURCE_NAME}_{label.replace(' ', '_')}",
-                    raw_text=title,
-                    scraped_at=datetime.utcnow(),
-                    date_str=date_str,
-                )
-            )
-
-        return results
-
-    def _enrich_with_pdf(self, update: RawUpdate) -> RawUpdate:
-        """
-        If the item's URL points to a PDF, download it and extract text.
-        Sets raw_text to the extracted content; falls back to the title on failure.
-        """
-        if update.url and update.url.lower().endswith(".pdf"):
-            pdf_text = self.fetch_pdf_text(update.url)
-            if pdf_text and len(pdf_text) > 20:
-                update.raw_text = pdf_text
-        return update
-
-    def _abs_url(self, href: str) -> str:
-        """Resolve a relative href to an absolute FSSAI URL."""
-        if href.startswith("http://") or href.startswith("https://"):
-            return href
-        if href.startswith("/"):
-            return self.BASE_URL + href
-        return self.BASE_URL + "/" + href
-
-    # ------------------------------------------------------------------
-    # Selenium fallback (kept for resilience — not normally needed since
-    # all FSSAI notification pages are static HTML)
-    # ------------------------------------------------------------------
-
-    def _try_selenium_fallback(self, url: str, label: str = "") -> list[RawUpdate]:
-        """
-        Use headless Chrome as a fallback for JS-rendered pages.
-        All current FSSAI notification pages are static, so this is rarely called.
+        Starts headless Chrome. Raises with an actionable message rather than
+        a bare ImportError, because "selenium missing" and "Chrome missing"
+        need different fixes and the caller should be told which.
         """
         try:
             from selenium import webdriver
             from selenium.webdriver.chrome.options import Options
-            from selenium.webdriver.chrome.service import Service
-            from selenium.webdriver.common.by import By
-            from selenium.webdriver.support.ui import WebDriverWait
-            from selenium.webdriver.support import expected_conditions as EC
-            from webdriver_manager.chrome import ChromeDriverManager
-        except ImportError:
-            print("[FSSAI] Selenium not installed — skipping Selenium fallback")
-            return []
+        except ImportError as exc:
+            raise RuntimeError(
+                "FSSAI needs Selenium because the site renders its listings "
+                "in the browser. Install it with: pip install selenium"
+            ) from exc
 
-        driver = None
-        results: list[RawUpdate] = []
+        opts = Options()
+        opts.add_argument("--headless=new")
+        opts.add_argument("--disable-gpu")
+        opts.add_argument("--no-sandbox")
+        opts.add_argument("--window-size=1400,1200")
+        opts.add_argument("--disable-dev-shm-usage")
+        # Presenting as a normal browser, since the whole reason we are here
+        # is that the site withholds content from non-browser clients.
+        opts.add_argument("--disable-blink-features=AutomationControlled")
+        opts.add_argument(
+            "--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+        )
 
         try:
-            opts = Options()
-            opts.add_argument("--headless")
-            opts.add_argument("--no-sandbox")
-            opts.add_argument("--disable-dev-shm-usage")
-            opts.add_argument("--disable-gpu")
-            opts.add_argument("--window-size=1920,1080")
-            opts.add_argument(f"user-agent={self.HEADERS['User-Agent']}")
+            return webdriver.Chrome(options=opts)
+        except Exception as exc:
+            raise RuntimeError(
+                f"Could not start Chrome for the FSSAI scraper: "
+                f"{type(exc).__name__}: {exc}\n"
+                f"Install Google Chrome or Chromium. Selenium 4.6+ finds the "
+                f"driver itself, so chromedriver does not need downloading."
+            ) from exc
 
-            driver = webdriver.Chrome(
-                service=Service(ChromeDriverManager().install()),
-                options=opts,
+    def _render(self, url: str) -> str:
+        """Loads a URL and returns the DOM once the listing has appeared."""
+        from selenium.webdriver.common.by import By
+        from selenium.webdriver.support import expected_conditions as EC
+        from selenium.webdriver.support.ui import WebDriverWait
+
+        self._driver.get(url)
+
+        # Wait for a document link, which is what the parser needs. Falling
+        # through on timeout is deliberate: an empty page is a real result
+        # worth reporting, not an exception to swallow.
+        try:
+            WebDriverWait(self._driver, RENDER_TIMEOUT).until(
+                EC.presence_of_element_located(
+                    (By.CSS_SELECTOR, "a[href*='.pdf'], a[href*='/upload/'], "
+                                      "a[href*='view-gazette']")
+                )
             )
-            driver.set_page_load_timeout(30)
-            driver.get(url)
+        except Exception:
+            pass
 
-            WebDriverWait(driver, 15).until(
-                EC.presence_of_element_located((By.TAG_NAME, "a"))
-            )
-            driver.execute_script("window.scrollTo(0, document.body.scrollHeight)")
-            time.sleep(2)
+        # A short settle for content that arrives just after the first link.
+        time.sleep(1.5)
+        return self._driver.page_source
 
-            items = self._parse_notification_page(driver.page_source, label)
-            results.extend(items)
+    def _save_dump(self, label: str, page: int, html: str) -> Path:
+        DIAGNOSTICS_DIR.mkdir(exist_ok=True)
+        slug = label.lower().replace(" ", "-")
+        path = DIAGNOSTICS_DIR / f"rendered-fssai-{slug}-p{page}.html"
+        path.write_text(html, encoding="utf-8", errors="replace")
+        return path
 
-        except Exception as e:
-            print(f"[FSSAI] Selenium error at {url}: {e}")
+    # ------------------------------------------------------------- scrape --
 
+    def _listing_url(self) -> str:
+        return f"{self.BASE_URL}{self.LISTING_PATH}"
+
+    def _set_entries_per_page(self) -> bool:
+        """
+        Raises the rows-per-page select from 10 to 100.
+
+        Best-effort: returns False when the control is not found, and the
+        caller continues with whatever the default is. Worth attempting
+        because it is the difference between 10 and 100 notifications from a
+        single render.
+        """
+        from selenium.webdriver.common.by import By
+        from selenium.webdriver.support.ui import Select
+
+        for select_el in self._driver.find_elements(By.TAG_NAME, "select"):
+            try:
+                values = [o.get_attribute("value")
+                          for o in Select(select_el).options]
+                if self.ENTRIES_PER_PAGE in values:
+                    Select(select_el).select_by_value(self.ENTRIES_PER_PAGE)
+                    time.sleep(2)  # let the app re-render
+                    return True
+            except Exception:
+                continue
+        return False
+
+    def _click_next(self) -> bool:
+        """
+        Advances the listing by clicking Next.
+
+        The app paginates client-side, so `?pages=N` in the URL is ignored:
+        the old scraper's page-2 fetch silently returned page 1 again. A
+        click is the only thing that actually moves the listing on.
+        """
+        from selenium.webdriver.common.by import By
+
+        for button in self._driver.find_elements(By.TAG_NAME, "button"):
+            try:
+                if button.text.strip().lower() != "next":
+                    continue
+                if not button.is_enabled() or button.get_attribute("disabled"):
+                    return False
+                self._driver.execute_script("arguments[0].click();", button)
+                time.sleep(2.5)
+                return True
+            except Exception:
+                continue
+        return False
+
+    def scrape(self) -> list[RawUpdate]:
+        """
+        Loads the notifications listing and walks it until MAX_PAGES pages
+        have been read or the pagination runs out.
+        """
+        results: list[RawUpdate] = []
+        seen_urls: set[str] = set()
+
+        self._driver = self._start_browser()
+        try:
+            url = self._listing_url()
+            print(f"[FSSAI] {url}")
+
+            try:
+                html = self._render(url)
+            except Exception as exc:
+                print(f"[FSSAI] render failed: {type(exc).__name__}: {exc}")
+                return []
+
+            if self._set_entries_per_page():
+                print(f"[FSSAI] showing {self.ENTRIES_PER_PAGE} entries per page")
+                html = self._driver.page_source
+            else:
+                print("[FSSAI] could not raise the page size, using the default")
+
+            for page in range(1, MAX_PAGES + 1):
+                items = parse_listing(html, base_url=self.BASE_URL + "/")
+
+                if self.dump:
+                    path = self._save_dump("listing", page, html)
+                    print(f"[FSSAI]   saved {path.name} ({len(html):,} bytes)")
+
+                if not items:
+                    # Name the failure rather than reporting a bare zero.
+                    if len(html) < 8000:
+                        print(f"[FSSAI]   page {page}: did not render "
+                              f"(only {len(html):,} bytes)")
+                    else:
+                        print(f"[FSSAI]   page {page}: rendered "
+                              f"({len(html):,} bytes) but no documents found. "
+                              f"Re-run with --dump and inspect the HTML.")
+                    break
+
+                new_items = 0
+                for item in items:
+                    if item.url in seen_urls:
+                        continue
+                    seen_urls.add(item.url)
+                    results.append(
+                        RawUpdate(
+                            title=item.title,
+                            url=item.url,
+                            source=self.SOURCE_NAME,
+                            raw_text="",
+                            scraped_at=datetime.now(timezone.utc),
+                            date_str=item.iso_date or item.date_str,
+                        )
+                    )
+                    new_items += 1
+
+                print(f"[FSSAI]   page {page}: {summarise_parse(items)}, "
+                      f"{new_items} new")
+
+                if new_items == 0:
+                    print("[FSSAI]   nothing new on this page, stopping")
+                    break
+                if page == MAX_PAGES:
+                    break
+                if not self._click_next():
+                    print("[FSSAI]   no further pages")
+                    break
+                html = self._driver.page_source
         finally:
-            if driver:
-                driver.quit()
+            try:
+                self._driver.quit()
+            except Exception:
+                pass
+            self._driver = None
 
+        if self.max_items is not None and len(results) > self.max_items:
+            print(f"[FSSAI] keeping the {self.max_items} most recent of "
+                  f"{len(results)} found")
+            results = results[: self.max_items]
+
+        if self.fetch_pdfs:
+            results = self._enrich(results)
+
+        print(f"[FSSAI] total: {len(results)} items")
         return results
+
+    def _enrich(self, items: list[RawUpdate]) -> list[RawUpdate]:
+        """
+        Downloads each document and extracts its text. Uses plain HTTP via
+        BaseScraper, because the PDFs themselves are served normally; it is
+        only the listing pages that need a browser.
+        """
+        print(f"[FSSAI] fetching text for {len(items)} documents")
+        skipped = 0
+        failed = 0
+
+        for index, item in enumerate(items, 1):
+            if not _looks_like_document(item.url):
+                skipped += 1
+                continue
+            try:
+                item.raw_text = self.fetch_pdf_text(item.url) or ""
+                if not item.raw_text:
+                    failed += 1
+            except Exception as exc:
+                print(f"[FSSAI]   {index}: PDF failed ({type(exc).__name__}: {exc})")
+                item.raw_text = ""
+                failed += 1
+            if index % 10 == 0:
+                print(f"[FSSAI]   {index}/{len(items)}")
+            time.sleep(0.5)
+
+        with_text = sum(1 for i in items if i.raw_text)
+        print(f"[FSSAI] extracted text from {with_text}/{len(items)}")
+
+        # A bare "0 of 30" hides which of two very different things happened,
+        # and the difference decides where to look. This is the line that was
+        # missing when ?csrt= tokens made every URL fail the filter: the run
+        # looked like a download problem when nothing had been downloaded.
+        if skipped:
+            print(f"[FSSAI]   {skipped} were not recognised as documents and "
+                  f"were never fetched. Check _looks_like_document().")
+        if failed:
+            print(f"[FSSAI]   {failed} were fetched but yielded no text. "
+                  f"Run: python diagnose_pdf.py")
+        return items
+
+
+# --------------------------------------------------------------- probe mode --
+
+def _probe(dump: bool = False) -> None:
+    """Runs one page of one category and reports what happened, in detail."""
+    print("=" * 72)
+    print("  FSSAI scraper probe")
+    print("=" * 72)
+
+    scraper = FSSAIScraper(fetch_pdfs=False, dump=dump)
+    try:
+        scraper._driver = scraper._start_browser()
+    except RuntimeError as exc:
+        print(f"\n  {exc}\n")
+        return
+
+    url = scraper._listing_url()
+    print(f"\n  loading {url}")
+    try:
+        html = scraper._render(url)
+        if scraper._set_entries_per_page():
+            print(f"  raised page size to {scraper.ENTRIES_PER_PAGE} entries")
+            html = scraper._driver.page_source
+    finally:
+        try:
+            scraper._driver.quit()
+        except Exception:
+            pass
+
+    print(f"  received {len(html):,} bytes of rendered HTML")
+
+    if dump:
+        path = scraper._save_dump("probe", 1, html)
+        print(f"  saved to {path}")
+
+    items = parse_listing(html, base_url=scraper.BASE_URL + "/")
+    print(f"  {summarise_parse(items)}\n")
+
+    for item in items[:10]:
+        print(f"    {item.iso_date or '(no date)':12} {item.title[:66]}")
+        print(f"    {'':12} {item.url[:88]}")
+
+    if not items:
+        print("  Nothing parsed. If the byte count above is small the page")
+        print("  did not render; if it is large the layout changed and the")
+        print("  saved HTML will show what it looks like now. Re-run with")
+        print("  --dump and inspect backend/diagnostics/.")
+    print()
+
+
+if __name__ == "__main__":
+    _probe(dump="--dump" in sys.argv)

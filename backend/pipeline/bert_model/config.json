@@ -11,25 +11,17 @@
   "eos_token_id": null,
   "hidden_dim": 3072,
   "id2label": {
-    "0": "tax_compliance",
-    "1": "environmental",
-    "2": "corporate_governance",
-    "3": "data_privacy",
-    "4": "labour_law",
-    "5": "cybersecurity",
-    "6": "anti_corruption",
-    "7": "financial_reporting"
+    "0": "food_safety",
+    "1": "tax_compliance",
+    "2": "mca_filings",
+    "3": "other"
   },
   "initializer_range": 0.02,
   "label2id": {
-    "anti_corruption": 6,
-    "corporate_governance": 2,
-    "cybersecurity": 5,
-    "data_privacy": 3,
-    "environmental": 1,
-    "financial_reporting": 7,
-    "labour_law": 4,
-    "tax_compliance": 0
+    "food_safety": 0,
+    "mca_filings": 2,
+    "other": 3,
+    "tax_compliance": 1
   },
   "max_position_embeddings": 512,
   "model_type": "distilbert",
@@ -41,7 +33,7 @@
   "sinusoidal_pos_embds": false,
   "tie_weights_": true,
   "tie_word_embeddings": true,
-  "transformers_version": "5.16.1",
+  "transformers_version": "5.18.0",
   "use_cache": false,
   "vocab_size": 30522
 }
